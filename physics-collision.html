@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collision shapes - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Collision shapes</h1>
+<p class="lede">Collision shapes keep hair off the shoulders, a skirt out of the legs and a scarf out of the back. In Blender each one is an Empty on a bone that you can move, scale and fit to the mesh.</p>
+
+<h2>What collides with what</h2>
+<ul>
+  <li>Only <b>chain nodes</b> move. Each is a ball of its <b>radius</b>, or, with <b>Collide as: Capsules</b>, the segments between nodes are tubes of that radius.</li>
+  <li>A node is pushed out of (or kept inside) the shapes its chain lists in <b>Collides with</b>, and no others.</li>
+  <li>Shapes are fixed to their bones. They follow the animation and never get pushed.</li>
+  <li>One chain never collides with another chain. A scarf can't rest on a skirt's chains. It can only rest on shapes, so to keep a scarf off a skirt, put shapes where the skirt is (see the <a href="physics-tuning.html#keep-a-scarf-off-a-skirt">scarf and skirt recipe</a>).</li>
+</ul>
+
+<figure class="diagram">
+<svg viewBox="0 0 720 220" role="img" aria-label="Outside, inside and either side">
+  <text x="70" y="24" class="bold">Outside</text>
+  <circle cx="110" cy="110" r="55" class="shape"/>
+  <circle cx="190" cy="80" r="14" class="chain-soft"/><circle cx="190" cy="80" r="4" class="chain-fill"/>
+  <line x1="160" y1="96" x2="180" y2="86" class="good" stroke-width="2"/>
+  <circle cx="135" cy="105" r="14" class="chain" stroke-dasharray="3 3"/>
+  <text x="50" y="200" class="small">pushed out to radius + node radius</text>
+
+  <text x="300" y="24" class="bold">Inside</text>
+  <circle cx="350" cy="110" r="70" class="shape"/>
+  <circle cx="380" cy="160" r="12" class="chain-soft"/><circle cx="380" cy="160" r="4" class="chain-fill"/>
+  <circle cx="410" cy="190" r="12" class="chain" stroke-dasharray="3 3"/>
+  <line x1="405" y1="183" x2="388" y2="168" class="good" stroke-width="2"/>
+  <text x="285" y="210" class="small">held inside (the chest's spheres)</text>
+
+  <text x="540" y="24" class="bold">Either side</text>
+  <circle cx="590" cy="110" r="55" class="shape"/>
+  <circle cx="575" cy="110" r="10" class="chain-soft"/><circle cx="670" cy="70" r="10" class="chain-soft"/>
+  <text x="520" y="200" class="small">each node stays on the side it was on</text>
+</svg>
+<figcaption>The three <b>Chains keep</b> sides. Dashed circles show where a node would have gone; green shows where the collision moves it.</figcaption>
+</figure>
+
+<h2>Seeing them</h2>
+<p>With <b>Show collision</b> on (armature panel), the viewport draws every registered chain as the game collides it, in blue, and every collision shape whole, in orange. A collision Empty selected shows its settings in the sidebar's <b>Physics</b> tab, under <b>Collision Shape</b>.</p>
+<figure class="shot" data-hint="Viewport, character with body collision capsules (orange) loaded from the body .phyb and a hair or skirt chain in blue.">
+  <img src="images/collision-overlay.png" alt="Collision overlay">
+  <figcaption>The body's collision shapes loaded from the <code>.phyb</code>, with a chain colliding against them.</figcaption>
+</figure>
+
+<h2>Loading the file's shapes</h2>
+<p><b>Set up physics</b> on import, or <span class="ui">Load Collision Shapes</span> in the armature's Physics panel, turns every capsule and sphere of the <code>.phyb</code> into Empties on their bones:</p>
+<ul>
+  <li>Move or resize one and the export writes it where it now is.</li>
+  <li>Delete one and the export takes it out, along with every reference to it. The chains' collision masks are renumbered.</li>
+  <li>Untouched shapes are written back byte for byte.</li>
+  <li>Shapes on bones the armature doesn't have stay in the file as they are.</li>
+  <li>An Empty Blender renamed on its own (<code>asi_l_a.001</code>, because another armature has an <code>asi_l_a</code>) still writes the file's name.</li>
+</ul>
+
+<h2>Adding a shape by hand</h2>
+<ol class="steps">
+  <li>In <b>Pose Mode</b>, select the bone the shape should ride on.</li>
+  <li>Choose <span class="ui">Pose &gt; Add Collision Sphere</span> or <span class="ui">Add Collision Capsule</span> (also in the Physics panel).
+    <ul>
+      <li>A sphere goes at the middle of the bone.</li>
+      <li>A capsule runs from the bone's head to its tail. With a second bone selected, it runs from the active bone's head to the other bone's head.</li>
+    </ul></li>
+  <li>Move and scale the Empty. Its bone and its place on that bone are what get written. For a capsule, also move its <code>.end</code> Empty. The radius is the first Empty's size.</li>
+  <li>Type its name into the chain's <b>Collides with</b>.</li>
+</ol>
+<figure class="shot" data-hint="A capsule Empty and its .end Empty selected on the upper arm, showing the orange capsule drawn between them.">
+  <img src="images/collision-capsule-empties.png" alt="A capsule made of two Empties">
+  <figcaption>A capsule is two Empties: the shape (its size is the radius) and its <code>.end</code>.</figcaption>
+</figure>
+
+<h2>Fitting a shape to the mesh</h2>
+<p>Instead of placing shapes by eye, let the add-on measure the mesh:</p>
+<ol class="steps">
+  <li>In <b>Pose Mode</b>, select the bone(s) the body part is weighted to: the upper arm for an arm capsule, the head for a head sphere, the skirt's front bones for a skirt panel.</li>
+  <li>Choose <span class="ui">Pose &gt; Collision Capsule from Mesh</span> or <span class="ui">Collision Sphere from Mesh</span>.</li>
+</ol>
+<p>How it measures:</p>
+<ul>
+  <li>It gathers the vertices of the <b>visible</b> meshes the armature deforms that are weighted at least 50% to those bones. Hide a mesh (the hair, say) to leave it out.</li>
+  <li><b>Sphere</b>: centered on their average, with a radius that holds the chosen share of them.</li>
+  <li><b>Capsule</b>: the line the points spread along most (their principal axis), with a radius that holds the chosen share of them around that line. The rounded ends reach the furthest points along it.</li>
+  <li><b>Coverage</b> (0.9 by default) is that share. 1 holds every vertex, which a single stray vertex can blow up. 0.9 ignores the outermost 10%.</li>
+  <li><b>Chains collide with it</b> (on by default) adds it to every registered chain's <b>Collides with</b>.</li>
+</ul>
+<div class="tip"><span class="callout-title">Add a margin</span>A fitted shape hugs the mesh. Cloth that rests against it will touch the surface, and anything with no radius can still clip by a hair. Scale the Empty up 1 to 2 cm, or give the chain a <b>Radius</b>, to leave a gap.</div>
+<div class="tip"><span class="callout-title">Long or flared parts</span>One capsule around a wide, flared piece (a skirt's back flap) comes out fat and pushes things far off it. Fit several smaller capsules instead, one per panel, or one per part of a panel (select fewer bones each time).</div>
+
+<h2>Giving a chain its size</h2>
+<p>A chain collides as its nodes' radii. A hair piece or scarf whose bones run down its middle needs a radius as big as the mesh is thick, or its surface clips.</p>
+<ol class="steps">
+  <li>Select the chain's physics bones in Pose Mode.</li>
+  <li>Choose <span class="ui">Pose &gt; Physics Radius from Mesh</span>.</li>
+</ol>
+<p>Each bone's radius becomes how far the mesh weighted to it reaches from the segment the game collides along (that bone's head to the next bone's head, or to the chain's end), holding <b>Coverage</b> (0.8) of its vertices. <b>Collide as capsules</b> (on by default) also switches the chains to capsules, so nothing slips between the bones.</p>
+<figure class="two-up">
+<figure class="shot" data-hint="Hair chain BEFORE Physics Radius from Mesh: thin blue line through the hair.">
+  <img src="images/radius-before.png" alt="Before fitting the radius">
+  <figcaption>Before: the chain is a thin line through the hair.</figcaption>
+</figure>
+<figure class="shot" data-hint="Same hair chain AFTER Physics Radius from Mesh: blue capsules matching the hair's thickness.">
+  <img src="images/radius-after.png" alt="After fitting the radius">
+  <figcaption>After: the chain is as thick as the hair it moves.</figcaption>
+</figure>
+</figure>
+
+<h2>Limits</h2>
+<ul>
+  <li><b>32 per simulator.</b> A simulator can reference at most 32 shapes for collision (the node's mask has 32 bits). Export warns past that.</li>
+  <li><b>Cost.</b> The game's own files reference at most 9 per simulator. More shapes means more checks every frame for every node. Two or three dozen work, but prefer fewer, well-placed shapes.</li>
+  <li><b>Other kinds.</b> The format also has ellipsoids and two kinds of planes. None of the 5,796 files checked uses them, so they are kept as they are but can't be edited.</li>
+  <li><b>Names.</b> At most 31 characters, plain ASCII.</li>
+</ul>
+
+</main></body></html>

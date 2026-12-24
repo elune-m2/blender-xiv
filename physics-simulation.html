@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulating in Blender - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Simulating in Blender</h1>
+<p class="lede">See how the chains swing before going in game: live as you pose, or over an animation's frames, which you can then bake into keys. This page also explains exactly how the simulation computes each step.</p>
+
+<figure class="shot small" data-hint="The Physics panel's Simulate box: Live Physics, Simulate Frames, Clear, Show simulation, Settle first, Steps per second, Bake to Keyframes.">
+  <img src="images/sim-panel.png" alt="The Simulate box">
+  <figcaption>The <b>Simulate</b> box in the armature's Physics panel.</figcaption>
+</figure>
+
+<h2>Live Physics</h2>
+<p><span class="ui">Live Physics</span> simulates in real time. The chains swing as you:</p>
+<ul>
+  <li>move bones above them in Pose Mode (the hips, the spine, the head);</li>
+  <li>move or rotate the whole armature object (the chains keep their place in the scene for a moment, so they trail behind);</li>
+  <li>play the animation.</li>
+</ul>
+<p>While it runs, the chain bones are posed by the simulation. Where the animation (or you) poses a chain bone, as game animations do for hair, breasts and skirts, the chain follows that pose and swings from there. While the animation plays, the chains step once per frame, the same way the baked simulation does, so playback is as smooth as a bake. Values you change in the panels take effect within a moment. <span class="ui">Stop Live Physics</span> ends it, and the chain bones go back to their own pose.</p>
+<figure class="shot" data-hint="Live Physics running: Pose Mode, hips rotated, a skirt/scarf trailing (screenshot or GIF saved as PNG).">
+  <img src="images/sim-live.png" alt="Live Physics">
+  <figcaption>Live Physics: rotate the hips and the scarf trails behind.</figcaption>
+</figure>
+
+<h2>Simulate Frames</h2>
+<p><span class="ui">Simulate Frames</span> runs the simulation over the scene's frame range with the active animation, and keeps the result on the armature.</p>
+<ol class="steps">
+  <li>Pick an animation (the XIV sidebar's <b>Animation</b> dropdowns). A walk, run or turn shows the most swing.</li>
+  <li>Click <span class="ui">Simulate Frames</span>.</li>
+  <li>Press Play or scrub. <b>Show simulation</b> switches between the simulated and the animated pose.</li>
+  <li>Change values, then simulate again. <span class="ui">Clear</span> throws the result away.</li>
+</ol>
+<ul>
+  <li><b>Settle first</b> lets the chains hang for that many seconds at the first frame, so they start at rest instead of falling from the bind pose.</li>
+  <li><b>Steps per second</b> is the rate (60, as the game). At 30 fps that's 2 steps per frame, with the animation blended between frames for the in-between step.</li>
+</ul>
+
+<h2>Bake to Keyframes</h2>
+<p>Exporting an animation leaves the simulation out, because the game simulates those bones itself. If you <i>want</i> the motion in the animation (say, for bones that won't have physics in game), <span class="ui">Bake to Keyframes</span> writes the simulated pose into the action as keys on every frame.</p>
+<div class="warn"><span class="callout-title">Don't bake and simulate</span>If a bone has baked keys <i>and</i> physics in game, the game simulates on top of the baked motion. That usually looks wrong. Bake only bones that won't be simulated in game.</div>
+
+<h2>How a step works</h2>
+<p>The simulation is a <b>Verlet</b> particle chain: each node remembers where it is now and where it was a step ago, and its velocity is the difference. Every step (1/60 s by default), for each chain from the top of the skeleton down:</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 740 300" role="img" aria-label="The order of one simulation step">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="muted-fill"/></marker></defs>
+  <rect class="box" x="10" y="20" width="160" height="78" rx="10"/>
+  <text x="22" y="44" class="bold">1. Pin the root</text>
+  <text x="22" y="64" class="small">first node = where the</text>
+  <text x="22" y="80" class="small">animation puts it</text>
+  <rect class="chain-soft" x="196" y="20" width="168" height="78" rx="10"/>
+  <text x="208" y="44" class="bold">2. Move each node</text>
+  <text x="208" y="64" class="small">keeps (1 - damping) of speed,</text>
+  <text x="208" y="80" class="small">cap it, then add gravity</text>
+  <rect class="box" x="390" y="20" width="160" height="78" rx="10"/>
+  <text x="402" y="44" class="bold">3. Pull to animation</text>
+  <text x="402" y="64" class="small">move "pull" of the way</text>
+  <text x="402" y="80" class="small">to the animated pose</text>
+  <rect class="box" x="576" y="20" width="154" height="78" rx="10"/>
+  <text x="588" y="44" class="bold">4. Attracts</text>
+  <text x="588" y="64" class="small">nodes the file pulls to</text>
+  <text x="588" y="80" class="small">a point on a bone</text>
+  <line x1="170" y1="59" x2="194" y2="59" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="364" y1="59" x2="388" y2="59" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="550" y1="59" x2="574" y2="59" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <path d="M653 98 V130 H100 V150" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <rect class="chain-soft" x="40" y="152" width="560" height="96" rx="12" stroke-dasharray="5 4"/>
+  <text x="54" y="174" class="bold">5. Constraint passes</text><text x="200" y="174" class="small">(Constraint passes times, 2 in the game)</text>
+  <rect class="box" x="60" y="186" width="250" height="50" rx="8"/>
+  <text x="72" y="206" class="bold">Lengths and swing limits</text>
+  <text x="72" y="224" class="small">top down: each segment its length, in its cone</text>
+  <rect class="shape" x="330" y="186" width="250" height="50" rx="8"/>
+  <text x="342" y="206" class="bold">Collisions</text>
+  <text x="342" y="224" class="small">(Collision passes times) out of / into shapes</text>
+  <line x1="310" y1="211" x2="328" y2="211" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <path d="M600 180 H616" class="muted" stroke-width="1.6" marker-end="url(#a3)"/>
+  <path d="M440 248 V268 H180 V250" class="muted" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+  <text x="250" y="284" class="small">repeat for each pass</text>
+  <rect class="box" x="620" y="160" width="110" height="40" rx="8"/>
+  <text x="632" y="185" class="bold">6. Turn bones</text>
+  <text x="604" y="222" class="small">each bone points</text>
+  <text x="604" y="238" class="small">from its node to</text>
+  <text x="604" y="254" class="small">the next</text>
+</svg>
+<figcaption>One step of the simulation, in order.</figcaption>
+</figure>
+
+<h3>1. Pin the root</h3>
+<p>The chain's first node is placed exactly where the animation puts the first bone's head, with no velocity. Everything else hangs from it.</p>
+
+<h3>2. Move each node</h3>
+<p>For every other node:</p>
+<pre><code>velocity = (position - previous position) × (1 - damping)
+if |velocity| &gt; max speed × step:   shorten it to that
+new position = position + velocity + gravity × node gravity × step²</code></pre>
+<p>That's inertia (it keeps moving the way it was going), friction-like loss (damping), a speed cap, and gravity. Gravity points down in the <i>scene</i>, so tilting the character changes which way the chain hangs.</p>
+
+<h3>3. Pull to animation</h3>
+<pre><code>position = new position + (animated position - new position) × pull to animation</code></pre>
+<p>The node slides that fraction of the way towards where the animation puts it. At 0 nothing happens. At 1 it snaps onto the animation.</p>
+
+<h3>4. Attracts</h3>
+<p>Nodes the <code>.phyb</code> attracts to a point on a bone are pulled that record's strength of the way towards it. The body's chest chains use this to keep their ends in front of the ribs.</p>
+
+<h3>5. Constraint passes</h3>
+<p>Repeated <b>Constraint passes</b> times. Each pass goes down the chain:</p>
+<ul>
+  <li><b>Length</b>: the next node is moved along its direction so the segment is exactly as long as in the animation. Chains never stretch.</li>
+  <li><b>Swing limit</b>: if the segment points outside its node's cone, it is turned back onto the cone's edge. The cone is centered on the node's axis, carried along by how the <i>parent</i> has swung, so a limit is relative to the bone above it, not to the world.</li>
+  <li><b>Collisions</b>, repeated <b>Collision passes</b> times inside each pass: each node is checked against the shapes in its list. Outside: if it's closer to the shape's core line than the shape's radius plus its own, it's pushed straight out to that distance. Inside: if it's further than the shape's radius minus its own, it's pulled back in. Either side: whichever side it was on last step.</li>
+  <li>With <b>Collide as: Capsules</b>, the segment between two nodes is checked too. It's pushed out by moving the node nearer the contact point. If the segment hangs from the root (which can't move), it's turned about the root like a lever.</li>
+</ul>
+
+<h3>6. Turn the bones</h3>
+<p>Finally each bone is rotated so that it points from its node to the next one, keeping its roll from the animation. The mesh weighted to the bones follows. A chain that hangs from another chain's bone (a ribbon on a cape) is simulated after it, so it moves with the swung parent.</p>
+
+<h2>What it leaves out</h2>
+<p>It uses the file's own values, but it stands in for the game's solver rather than copying it. The game's exact steps aren't known. These are not simulated in Blender:</p>
+<ul>
+  <li><b>Wind</b>: the world's wind, and each node's wind value.</li>
+  <li><b>Friction, collision damping, repulsion</b> (chain values kept from the file).</li>
+  <li><b>Springs, connectors, pins, collision connectors and post alignments</b> between chains.</li>
+  <li><b>Constraint planes</b> and continuous collision.</li>
+</ul>
+<p>So a skirt whose panels are tied by springs in game may spread a little more in Blender. A chain set very loose may also look calmer in Blender than in a windy zone. <b>Always check the result in game.</b></p>
+
+</main></body></html>

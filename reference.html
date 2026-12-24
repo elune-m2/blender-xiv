@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exports, space and tests - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Exports, space and tests</h1>
+<p class="lede">How the add-on maps the game's space to Blender's, what it can't read, the modules it's made of, and the scripts that check it.</p>
+
+<h2>Space and scale</h2>
+<p>The game is Y up and Blender is Z up. Import turns the skeleton a quarter turn about X (game x, y, z becomes Blender x, -z, y), and export turns it back. The import <b>Scale</b> option is divided back out on export, including physics radii and collision shapes.</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>Only Havok's binary tagfile is read: what every game <code>.sklb</code> holds, and what this add-on writes as <code>.hkx</code>. Havok packfiles and XML <code>.hkx</code> from other tools are not read.</li>
+  <li><code>.pap</code> export writes transform tracks only (no float tracks, no root motion), which is what the game's character animations use.</li>
+  <li>Model export writes one LOD.</li>
+  <li>Physics: ellipsoid and plane shapes are kept but can't be edited; wind, friction and links between chains aren't simulated in Blender.</li>
+</ul>
+
+<h2>Modules</h2>
+<p>The file-format modules work without Blender, so scripts can use them in plain Python.</p>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it does</th></tr>
+<tr><td><code>havok.py</code></td><td>Havok binary tagfile reader and writer</td></tr>
+<tr><td><code>sklb.py</code></td><td><code>.sklb</code> / <code>.hkx</code> files: bones, parents, reference pose</td></tr>
+<tr><td><code>anim.py</code></td><td><code>.pap</code> files, decoded to a transform per track per frame</td></tr>
+<tr><td><code>anim_write.py</code></td><td>Tracks encoded as spline-compressed animations into a <code>.pap</code></td></tr>
+<tr><td><code>sqpack.py</code></td><td>Reads files from the game's archives by game path; works out which skeleton an animation is for</td></tr>
+<tr><td><code>phyb.py</code></td><td><code>.phyb</code> files: read, edit, write, byte-identical</td></tr>
+<tr><td><code>physics.py</code></td><td>Physics bones in Blender: properties, panels, operators, and the <code>.phyb</code> they export to</td></tr>
+<tr><td><code>simulate.py</code></td><td>The in-Blender simulation</td></tr>
+<tr><td><code>mdl.py</code></td><td><code>.mdl</code> files: read, edit, write, byte-identical</td></tr>
+<tr><td><code>model.py</code></td><td>Models in Blender: import and export</td></tr>
+<tr><td><code>rig.py</code></td><td>The IK rig</td></tr>
+<tr><td><code>ui.py</code></td><td>The XIV sidebar and the PAP / animation dropdowns</td></tr>
+<tr><td><code>__init__.py</code></td><td>The Blender operators</td></tr>
+</table></div>
+
+<h2>Test scripts</h2>
+<p>Next to the add-on. Blender ones run as <code>blender --background --factory-startup --python &lt;script&gt; -- &lt;args&gt;</code>.</p>
+<div class="table-wrap"><table>
+<tr><th>Script</th><th>Checks</th></tr>
+<tr><td><code>roundtrip_test.py</code></td><td>Skeletons read and written byte-identical</td></tr>
+<tr><td><code>anim_roundtrip_test.py</code></td><td>Each <code>.pap</code> decoded, encoded again and compared frame by frame</td></tr>
+<tr><td><code>phyb_roundtrip_test.py</code></td><td>Each <code>.phyb</code> byte-identical; an added simulator reads back</td></tr>
+<tr><td><code>mdl_roundtrip_test.py</code></td><td>Every <code>.mdl</code> (loose or inside packs) byte-identical</td></tr>
+<tr><td><code>blender_test.py</code></td><td>Import, export, edit and re-import each <code>.sklb</code> in a folder</td></tr>
+<tr><td><code>blender_anim_test.py</code></td><td>Posed bones against the game's own composition</td></tr>
+<tr><td><code>blender_additive_test.py</code></td><td>Additive animations import on rest and export as changes</td></tr>
+<tr><td><code>blender_newbone_test.py</code></td><td>A new bone animated and exported</td></tr>
+<tr><td><code>blender_addedbones_test.py</code>, <code>blender_addedanim_test.py</code></td><td>Duplicated and added bones keep game indices and move after export</td></tr>
+<tr><td><code>blender_layers_test.py</code></td><td>Added bones go into their ancestor's animation layer</td></tr>
+<tr><td><code>blender_shifted_test.py</code></td><td>Custom skeletons with game bones out of place</td></tr>
+<tr><td><code>blender_noskeleton_test.py</code></td><td>Animations imported with no armature selected</td></tr>
+<tr><td><code>blender_ikrig_test.py</code></td><td>The IK rig: rest pose kept, IK poses export as seen</td></tr>
+<tr><td><code>blender_physics_test.py</code></td><td>A new chain and a taken-over chain exported</td></tr>
+<tr><td><code>blender_collision_test.py</code></td><td>Collision shapes loaded, moved, deleted, added and exported</td></tr>
+<tr><td><code>blender_fitcollision_test.py</code></td><td>Capsule and radius fitting from a mesh</td></tr>
+<tr><td><code>blender_physsim_test.py</code></td><td>Simulation: swing limits, collisions, attracts, skirt lag, bake, in-place edits</td></tr>
+<tr><td><code>blender_model_test.py</code>, <code>blender_model_edit_test.py</code></td><td>Game models round-trip; edited and new meshes</td></tr>
+<tr><td><code>blender_ui_test.py</code></td><td>Every sidebar panel draws in each situation</td></tr>
+<tr><td><code>phyb_survey.py</code></td><td>The game's physics values (the <a href="physics-game-values.html">Game values</a> page)</td></tr>
+</table></div>
+
+</main></body></html>

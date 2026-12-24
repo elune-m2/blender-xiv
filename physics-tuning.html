@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuning and troubleshooting - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Tuning and troubleshooting</h1>
+<p class="lede">Starting values for common pieces, which knob to turn for each problem, and fixes for physics that don't show up in game.</p>
+
+<h2>Starting points</h2>
+<p>These are good first values, close to what the game uses for similar pieces. Tune from there with <span class="ui">Live Physics</span>, then check in game.</p>
+<div class="table-wrap"><table>
+<tr><th>Piece</th><th class="num">Pull</th><th class="num">Swing limit</th><th class="num">Gravity</th><th class="num">Damping</th><th class="num">Wind</th><th>Collide as</th></tr>
+<tr><td>Long hair, braid</td><td class="num">0 to 0.01</td><td class="num">90° to 180°</td><td class="num">1</td><td class="num">0 to 0.02</td><td class="num">0.01</td><td>Spheres, radius from mesh</td></tr>
+<tr><td>Short hair, bangs</td><td class="num">0.03</td><td class="num">15° to 40°</td><td class="num">0.5 to 1</td><td class="num">0.1</td><td class="num">0.005</td><td>Spheres</td></tr>
+<tr><td>Skirt panel</td><td class="num">0.005 to 0.03</td><td class="num">40° to 70°</td><td class="num">1</td><td class="num">0.1</td><td class="num">0.01</td><td>Spheres; End collides: Yes</td></tr>
+<tr><td>Coat tails, cape</td><td class="num">0.005</td><td class="num">60° to 90°</td><td class="num">1</td><td class="num">0.05 to 0.1</td><td class="num">0.01 to 0.02</td><td>Capsules</td></tr>
+<tr><td>Scarf, ribbon (loose)</td><td class="num">0</td><td class="num">180°</td><td class="num">0.5 to 1</td><td class="num">0 to 0.05</td><td class="num">0.02 to 0.15, rising to the tip</td><td>Capsules</td></tr>
+<tr><td>Ears, whiskers</td><td class="num">0.07 to 0.2</td><td class="num">15° to 25°</td><td class="num">0</td><td class="num">0.15</td><td class="num">0.002</td><td>Spheres</td></tr>
+<tr><td>Tail</td><td class="num">0.005 to 0.05</td><td class="num">35° to 55°</td><td class="num">0.75</td><td class="num">0.1</td><td class="num">0.001</td><td>Capsules</td></tr>
+</table></div>
+
+<h2>Which knob for which problem</h2>
+<div class="table-wrap"><table>
+<tr><th>It looks…</th><th>Try</th></tr>
+<tr><td>Stiff, "glued on"</td><td>Lower <b>Pull to animation</b> (towards 0). Raise <b>Swing limit</b>. Lower <b>Damping</b>.</td></tr>
+<tr><td>Too floppy, never settles</td><td>Raise <b>Damping</b> (0.1 to 0.2). Raise <b>Pull to animation</b> a little (0.01 to 0.03).</td></tr>
+<tr><td>Hangs straight down, ignores its shape</td><td>Raise <b>Pull to animation</b> so it keeps the animated shape. Lower <b>Gravity</b> on the upper nodes.</td></tr>
+<tr><td>Snaps or whips on fast turns</td><td>Lower <b>Max speed</b> (2 to 4). Raise <b>Damping</b>.</td></tr>
+<tr><td>Bends unnaturally at one joint</td><td>Lower that node's <b>Swing limit</b>. Add bones (<span class="ui">Add Bone to Chain</span>) so the bend spreads out.</td></tr>
+<tr><td>Doesn't react to wind</td><td>Raise <b>Wind</b>. Make it larger towards the tip (for example 0.05 at the top rising to 0.15 at the end). Test outdoors in a windy zone.</td></tr>
+<tr><td>Clips into the body</td><td>Add the body's shapes to <b>Collides with</b>. Give the chain a <b>Radius</b> (<span class="ui">Physics Radius from Mesh</span>). Use <b>Capsules</b>.</td></tr>
+<tr><td>Clips into a skirt or other gear</td><td>Chains don't collide with each other: add shapes where the gear is. See <a href="#keep-a-scarf-off-a-skirt">the recipe below</a>.</td></tr>
+<tr><td>Hem clips the legs</td><td><b>End collides: Yes</b>.</td></tr>
+<tr><td>Jitters against a shape</td><td>Shrink the shape slightly or move it, so the chain's rest pose isn't inside it. Lower <b>Max speed</b>.</td></tr>
+</table></div>
+
+<h2>Recipes</h2>
+
+<h3>Make a scarf flowing and dramatic</h3>
+<ol class="steps">
+  <li>Register the scarf bones as one chain.</li>
+  <li>On every scarf bone set <b>Pull to animation</b> 0 and <b>Swing limit</b> 180°. Set <b>Gravity</b> 0.5 for a lighter, floatier cloth, or 1 for heavy fabric.</li>
+  <li>On the first bone set <b>Damping</b> 0 (or up to 0.05) and <b>Collide as: Capsules</b>.</li>
+  <li>Set <b>Wind</b> rising down the chain, for example 0.05, 0.065, 0.08, 0.095, 0.11, 0.13, 0.15. That's several times the game's usual 0.01, so the tip flutters most.</li>
+  <li>Add the back, hip and thigh shapes to <b>Collides with</b> so it doesn't swing through the body.</li>
+</ol>
+
+<h3>Keep a scarf off a skirt</h3>
+<p>The scarf can't collide with the skirt's chains, so give it shapes that sit where the skirt armor is:</p>
+<ol class="steps">
+  <li>For each skirt panel, select the skirt bones it's weighted to and use <span class="ui">Collision Capsule from Mesh</span> with <b>Chains collide with it</b> off.</li>
+  <li>Where a capsule comes out much fatter than the panel (a wide back flap), delete it and fit two or three capsules to smaller parts of the panel instead. Each one ends up close to the cloth.</li>
+  <li>Scale each capsule up by 1 to 2 cm for a margin, so the scarf rests just off the armor.</li>
+  <li>Set each shape to <b>Chains keep: Outside</b> and add the names to the scarf chain's <b>Collides with</b>.</li>
+</ol>
+<p>Because each capsule rides on a skirt bone, it follows the skirt's own swing in game.</p>
+
+<h3>Keep hair off the shoulders</h3>
+<ol class="steps">
+  <li>Load the body's <code>.phyb</code> shapes (or fit a capsule to each upper arm and a sphere to the head).</li>
+  <li>Select the hair's physics bones and use <span class="ui">Physics Radius from Mesh</span>.</li>
+  <li>Add the shoulder, upper arm and neck shapes to the hair chain's <b>Collides with</b>.</li>
+</ol>
+
+<h3>Make a chain bend more smoothly</h3>
+<p>Select the chain's last bone and use <span class="ui">Add Bone to Chain</span>. Then weight the mesh near the tip to the new bone, and export the skeleton and the mesh with it.</p>
+
+<h2>Spikes and stretched vertices</h2>
+<p>A vertex that shoots out when the chain swings, or cloth that seems half stiff, is almost always <b>weighting</b>, not physics:</p>
+<ul>
+  <li><b>Weights on groups that aren't bones.</b> Leftover groups (<code>neutral_bone</code>, a misspelled <code>n_scarf_a</code>) still take a share of the weight, but nothing moves them. A vertex 50% on such a group moves half as far as its neighbors and stretches. Move that weight to the real bone (in Blender: add it to the bone's group, then delete the stray group) and re-export the model.</li>
+  <li><b>A vertex weighted to a chain bone and a far-away bone.</b> When the chain swings, the vertex is pulled between the two. Smooth the weights along the chain.</li>
+  <li><b>Weights that don't add up</b> (TexTools sometimes re-sorts weights on import). Re-export from Blender, where weights are written to the 4 or 8 strongest bones and add up to 1.</li>
+</ul>
+
+<h2>Physics not working in game</h2>
+<ol class="steps">
+  <li><b>Is the mod enabled</b> in the collection that character uses, at a priority above other mods that replace the same files?</li>
+  <li><b>Are both files at the right paths?</b> <code>skl_…sklb</code> and <code>phy_…phyb</code> in the same <code>skeleton/…/</code> folder, named alike. Check the mod's file list: a <code>.phyb</code> game path that points at the <code>.sklb</code> file (or the reverse) silently breaks it.</li>
+  <li><b>Does the gear's EST entry</b> point at that skeleton number? Without it the game never loads the gear's skeleton or physics.</li>
+  <li><b>Is the mesh weighted</b> to the physics bones, with names matching the skeleton exactly?</li>
+  <li><b>Redraw</b> after changing files: <code>/penumbra redraw</code>.</li>
+  <li><b>Export warnings</b>: re-export and read the report. A warning like "no collision shape named …" means <b>Collides with</b> lists a shape that was deleted or renamed. Remove the stale name.</li>
+</ol>
+<div class="note"><span class="callout-title">Subtler in game than in Blender?</span>The in-Blender simulation leaves out springs, connectors and friction, which calm the game's chains a little. Wind adds movement in game that Blender doesn't show. If the game looks stiffer, lower <b>Pull to animation</b> further; it has the biggest effect.</div>
+
+<h2>Performance</h2>
+<ul>
+  <li>Every node is checked against every shape in its list, several times a frame. The game's own files use at most 9 shapes per simulator and chains of at most 8 nodes.</li>
+  <li>Prefer a few well-placed capsules to many small ones, and only list shapes a chain can actually reach.</li>
+  <li>If a heavy setup causes hitches, or the chains seem to ignore shapes, trim the shape list first.</li>
+</ul>
+
+</main></body></html>

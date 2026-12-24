@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and the XIV sidebar - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Install and the XIV sidebar</h1>
+<p class="lede">Install the add-on, point it at your game, and find your way around its sidebar.</p>
+
+<h2>Install</h2>
+<ol class="steps">
+  <li>Blender 4.2 or newer (tested in 5.1 and 5.2).</li>
+  <li><span class="ui">Edit &gt; Preferences &gt; Add-ons &gt; Install from Disk</span>, and choose <code>blender_xiv.zip</code>.</li>
+  <li>Enable <b>Blender-XIV</b>.</li>
+</ol>
+<figure class="shot" data-hint="Preferences > Add-ons with Blender-XIV enabled and its preferences expanded.">
+  <img src="images/install-addon.png" alt="The add-on in Preferences">
+  <figcaption>Blender-XIV enabled in Preferences.</figcaption>
+</figure>
+<div class="warn"><span class="callout-title">Upgrading from the old add-on</span>It used to be called "FFXIV Skeleton, Animation and Physics" (folder <code>io_ffxiv_sklb</code>). Remove that one first, because both can't be enabled at once. Saved <code>.blend</code> files carry over unchanged. The <code>io_ffxiv_sklb</code> folder next to the add-on is only a stub for old scripts, not an add-on.</div>
+
+<h2>Your game install</h2>
+<p>Several features read straight from the game: <b>Model From the Game</b>, skeletons for animations imported with no armature, and the game's bone order on export. The install is found by itself, from XIVLauncher's setting or the usual Square Enix and Steam folders. If it isn't, set it in the add-on's preferences.</p>
+
+<h2>The XIV sidebar</h2>
+<p><span class="path">3D Viewport &gt; Sidebar (<kbd>N</kbd>) &gt; <b>XIV</b></span> has everything in one place. A row of tabs at the top picks the one section shown: <b>Home</b>, <b>Files</b>, <b>Library</b>, <b>Animation</b>, <b>IK Rig</b> and <b>Physics</b>. That keeps the sidebar short.</p>
+<p>Before anything is loaded, the sidebar shows a starter instead of the tabs. Pick <b>From the Game</b> (<span class="ui">Open the Library</span>) or <b>From a File</b> (<span class="ui">Skeleton</span> or <span class="ui">Model</span>). The tabs appear once the library is loaded or an FFXIV armature is in the file. Opening the library takes you straight to the <b>Library</b> tab.</p>
+<p>The Properties editor's FFXIV panels show the same settings, drawn by the same code.</p>
+<figure class="shot small" data-hint="The XIV sidebar with an armature selected: the row of tabs at the top, Home picked, the armature summary below.">
+  <img src="images/sidebar-overview.png" alt="The XIV sidebar">
+  <figcaption>The XIV sidebar with an armature selected.</figcaption>
+</figure>
+
+<h3>Home</h3>
+<p>The selected armature at a glance: race, game and added bones, IK rig, physics chains, the current animation and model meshes. It also has Object / Pose / Edit mode buttons. With nothing selected, it shows a big <span class="ui">Import Skeleton</span> button.</p>
+
+<h3>Files</h3>
+<p>Skeletons, PAPs, physics and models, both ways. <b>Model From the Game</b>: type a model's game path, such as <code>chara/equipment/e0279/model/c0201e0279_top.mdl</code>, and import it from your install.</p>
+<figure class="shot small" data-hint="The Files tab, with the Model From the Game path box.">
+  <img src="images/sidebar-io.png" alt="Files tab">
+  <figcaption>The Files tab.</figcaption>
+</figure>
+
+<h3>Animation</h3>
+<p>Two dropdowns. The first lists the <code>.pap</code> files imported onto the armature, plus "Other actions" for ones made in Blender. Pick one, and the second lists its animations. Pick one of those to play and edit it; the scene's frames and rate follow. Below are its frames, rate, file, whether the limbs are on IK, <span class="ui">Play</span>, and <span class="ui">Export PAP</span>, which writes the whole <code>.pap</code> the current animation came from.</p>
+<figure class="shot small" data-hint="The Animation tab with both dropdowns, e.g. idle.pap > cbnm_id0.">
+  <img src="images/sidebar-animation.png" alt="Animation panel">
+  <figcaption>Pick a <code>.pap</code>, then an animation in it.</figcaption>
+</figure>
+
+<h3>Library</h3>
+<p>The game's files and your Penumbra mods, each with a picture and an Import button. See <a href="library.html">Game Library</a>.</p>
+
+<h3>IK Rig</h3>
+<p>Add the rig, the IK/FK slider per limb, <span class="ui">Snap IK to FK</span>, and remove the rig. See <a href="ik-rig.html">IK rig</a>.</p>
+
+<h3>Physics</h3>
+<p>It holds the armature's <code>.phyb</code>, simulation (Live Physics, Simulate Frames, Bake) and collision shapes. <b>Active Bone</b> below it shows the selected pose bone's physics. <b>Collision Shape</b> appears when a collision Empty is selected. See <a href="physics.html">Physics</a>.</p>
+
+</main></body></html>

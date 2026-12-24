@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Blender-XIV</h1>
+<p class="lede">FFXIV skeletons, animations, physics and models in Blender: import them, edit them, and export them back as the game's own files. No external tools needed.</p>
+
+<figure class="shot" data-hint="Hero shot: Blender with a character imported, the XIV sidebar open, an animation playing and physics chains visible.">
+  <img src="images/hero.png" alt="Blender-XIV in Blender">
+  <figcaption>A skeleton, its model, an animation and its physics, all in Blender.</figcaption>
+</figure>
+
+<div class="cards">
+  <a class="card" href="skeletons.html"><b>Skeletons</b><span>Import <code>.sklb</code> / <code>.hkx</code> as armatures, add bones, export back byte-for-byte.</span></a>
+  <a class="card" href="animations.html"><b>Animations</b><span>Import every animation in a <code>.pap</code> as actions; export edits and new bones' motion.</span></a>
+  <a class="card" href="ik-rig.html"><b>IK rig</b><span>Hand, foot and pole controls on any skeleton, with IK/FK blending.</span></a>
+  <a class="card" href="models.html"><b>Models</b><span>Import and export <code>.mdl</code>, from a file or straight from your game install.</span></a>
+  <a class="card" href="physics.html"><b>Physics</b><span>See, edit, simulate and export <code>.phyb</code> bone physics: hair, skirts, scarves, tails.</span></a>
+  <a class="card" href="physics-tuning.html"><b>Tuning recipes</b><span>Starting values, fixes for stiff or clipping cloth, and in-game troubleshooting.</span></a>
+</div>
+
+<h2>What it does</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>Import</th><th>Export</th><th>Notes</th></tr>
+<tr><td><code>.sklb</code>, <code>.hkx</code></td><td>Armature with the game's exact rest pose</td><td>Over the original file; header, mappers and layers kept</td><td>Unchanged export is byte-identical</td></tr>
+<tr><td><code>.pap</code></td><td>Each animation as an action</td><td>Back into the same <code>.pap</code>, or into a template</td><td>Includes bones you added; timelines kept</td></tr>
+<tr><td><code>.phyb</code></td><td>Chains as physics bones, shapes as Empties</td><td>Values written back in place</td><td>Simulate in Blender; byte-identical when unchanged</td></tr>
+<tr><td><code>.mdl</code></td><td>Meshes with weights, UVs, colors, shapes, submeshes</td><td>One LOD, keeping the imported layout</td><td>From a file or a game path</td></tr>
+</table></div>
+
+<h2>Quick start</h2>
+<ol class="steps">
+  <li><a href="install.html">Install</a> <code>blender_xiv.zip</code> in Blender 4.2 or newer.</li>
+  <li>Open the <b>XIV</b> tab in the 3D Viewport's sidebar (<kbd>N</kbd>) and pick where to start: <span class="ui">Open the Library</span> for the game's files, or <span class="ui">Skeleton</span> / <span class="ui">Model</span> for a file.</li>
+  <li>Import an animation (<span class="ui">PAP</span>) and a model (<span class="ui">Model</span> or <span class="ui">Model From the Game</span>).</li>
+  <li>Edit, then export from the same sidebar.</li>
+</ol>
+
+<h2>Checked against the game</h2>
+<ul>
+  <li><b>Skeletons and animations</b>: an untouched export is byte-identical to the original for 559 game skeletons and animation files.</li>
+  <li><b>Animation decoding</b>: checked against RPLink's runtime decoder on 86 files (about 21.8 million values, all within 0.00002).</li>
+  <li><b>Physics</b>: all 5,796 distinct <code>.phyb</code> files read and written back byte-identical.</li>
+  <li><b>Models</b>: 986 of 989 modpack models rewritten byte for byte. The 3 others are copies of one broken cache file.</li>
+</ul>
+
+<div class="note"><span class="callout-title">Images on this site</span>Gray boxes mark where screenshots go. Each box names the file to save into <code>docs/images/</code>. See <a href="adding-images.html">Adding screenshots</a>, or hide the boxes with the <b>Image slots</b> button at the top.</div>
+
+</main></body></html>

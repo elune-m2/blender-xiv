@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IK rig - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>IK rig</h1>
+<p class="lede">Controls for animating arms and legs: drag a hand or foot and the limb follows. Imported animations arrive already on the controls, so you can edit them directly.</p>
+
+<figure class="shot" data-hint="Pose Mode with the IK rig: hand and foot rings, elbow and knee pole spheres visible on the character.">
+  <img src="images/ik-controls.png" alt="IK controls">
+  <figcaption>Hand and foot rings, with elbow and knee poles.</figcaption>
+</figure>
+
+<h2>The controls</h2>
+<ul>
+  <li><b>Hand and foot controls</b> (<code>IK_hand_L/R</code>, <code>IK_foot_L/R</code>): rings at the wrists and ankles. Move one and the limb follows. Rotate it and the hand or foot turns with it.</li>
+  <li><b>Elbow and knee poles</b> (<code>IK_elbow_L/R</code>, <code>IK_knee_L/R</code>): small spheres behind the elbows and in front of the knees. Move one to aim the elbow or knee.</li>
+  <li><b>IK/FK switch</b>: a slider per limb (Arm L, Arm R, Leg L, Leg R) in the sidebar's <b>IK Rig</b> tab and in <span class="path">Object Data &gt; <b>FFXIV IK Rig</b></span>. 0 is FK, where the limb follows its own bones' keys. 1 is IK, where the controls move it. Key it to switch partway through an animation, or to blend.</li>
+</ul>
+<figure class="shot small" data-hint="The IK Rig panel: four IK/FK sliders, Snap IK to FK, Remove IK Rig.">
+  <img src="images/ik-panel.png" alt="IK Rig panel">
+  <figcaption>The IK Rig panel.</figcaption>
+</figure>
+
+<h2>Imported animations</h2>
+<p>Imported animations come with the controls keyed on every frame and the limbs on IK. They play exactly as the file has them (0.0 mm, 0.0°), and moving a control edits them. The twist the two-bone chain can't hold (the upper arm and forearm turning about their length) is keyed on hidden <code>ORI_</code> bones, so it carries along when you move a control. Additive animations stay on FK.</p>
+
+<h2>Buttons</h2>
+<ul>
+  <li><span class="ui">Add IK Rig</span>: rigs an armature imported without it.</li>
+  <li><span class="ui">Snap IK to FK</span>: keys the controls onto any action, every frame, and switches the limbs to IK.</li>
+  <li><span class="ui">Remove IK Rig</span>: takes it off.</li>
+</ul>
+
+<h2>Export is unaffected</h2>
+<p>The rig's bones (the controls, and the hidden <code>MCH_</code> / <code>ORI_</code> bones that do the solving) are never exported. The skeleton exports byte for byte as without them, and an animation's tracks are the game's bones only. Animation export writes the pose the rig produces, so an animation made with IK comes out as you see it.</p>
+<p>The game's limb bones point along their own axis rather than at their child, so the IK solves a hidden chain that runs joint to joint, and each game bone copies its place from it.</p>
+
+<h2>From the command line</h2>
+<p><code>ik_tool.py</code> (next to the add-on) does the same without opening Blender's window:</p>
+<pre><code>blender --background --factory-startup --python ik_tool.py -- rig &lt;skeleton.sklb&gt; &lt;out.blend&gt; [&lt;start.pap&gt;]</code></pre>
+<p>Makes a rigged <code>.blend</code> to animate in. With a start <code>.pap</code>, its animations are imported and the first is snapped to IK.</p>
+<pre><code>blender --background --factory-startup &lt;your.blend&gt; --python ik_tool.py -- export &lt;action&gt; &lt;template.pap&gt; &lt;out.pap&gt; [&lt;skeleton.sklb&gt;]</code></pre>
+<p>Writes the action into the template's first animation slot. Give a skeleton when it has added bones.</p>
+
+</main></body></html>

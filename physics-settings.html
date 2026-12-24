@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every setting explained - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Every setting explained</h1>
+<p class="lede">What each physics value does, what the game's own files use, and what happens when you raise or lower it. Lengths are in meters at the game's scale. A character is about 1.5 to 2 m tall.</p>
+
+<p>Settings live in three places:</p>
+<ul>
+  <li><b>Per bone</b>: each node of a chain.</li>
+  <li><b>Per chain</b>: shown on the chain's first bone only.</li>
+  <li><b>Per armature</b>: the simulator for chains you add, plus display and simulation options.</li>
+</ul>
+<p>The tables quote the game's own files as <i>typical</i> (the median) and <i>loose end</i> (the 90th percentile, the floppiest 10%). The full survey is in <a href="physics-game-values.html">Game values reference</a>.</p>
+
+<h2>Bone settings (each node)</h2>
+<figure class="shot small" data-hint="Bone Properties > FFXIV Physics for a middle chain bone (not the first): Radius, Gravity, Pull to animation, Wind, Swing limit.">
+  <img src="images/settings-bone.png" alt="Per-bone physics settings">
+  <figcaption>A chain bone's own settings.</figcaption>
+</figure>
+
+<h3>Physics bone</h3>
+<p>Registers the bone. A registered bone is a node of a chain and is moved by the game (except the chain's first bone, which pivots). Unticking it on a set-up chain removes the chain from the file on export.</p>
+
+<h3>Radius</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Stored</th></tr>
+<tr><td class="num">0.02 m</td><td>0 to 1 m</td><td>0.01 / 0.01, up to 0.03 to 0.08</td><td>node <code>radius</code></td></tr>
+</table></div>
+<p>The node's size for collisions: it collides as a ball this big (or, with <b>Collide as: Capsules</b>, the tube between two nodes is this thick). It has no effect on swinging, only on how far the chain stays from the shapes it collides with.</p>
+<ul>
+  <li><b>Raise it</b> when the mesh is thicker than the bone line, for example a thick braid or a wide scarf, so the cloth's surface (not its center line) stays out of the body.</li>
+  <li><span class="ui">Physics Radius from Mesh</span> measures it for you from the mesh weighted to each bone (see <a href="physics-collision.html#giving-a-chain-its-size">Collision shapes</a>).</li>
+</ul>
+
+<h3>Gravity</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Stored</th></tr>
+<tr><td class="num">1.0</td><td>0 to 10</td><td>1.0 / 1.0 (some 0.5, ears and face 0)</td><td>node <code>gravity_scale</code></td></tr>
+</table></div>
+<p>How much the simulator's gravity pulls this node. 1 is full gravity, 0 is weightless.</p>
+<ul>
+  <li><b>Lower it</b> for things that should float or stick out: ears, whiskers, a ponytail that keeps its shape.</li>
+  <li><b>Raise it</b> above 1 for heavy things that should drop quickly back to hanging.</li>
+</ul>
+
+<h3>Pull to animation</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Loose end</th><th>Stored</th></tr>
+<tr><td class="num">0.02</td><td>0 to 1</td><td>0.005 / 0</td><td>0.045 / 0.03</td><td>node <code>attract_by_animation</code></td></tr>
+</table></div>
+<p>The single strongest control of how "physicsy" a chain feels. Each step, the node is moved this fraction of the way back to where the animation puts it.</p>
+<ul>
+  <li><b>0</b>: the node is completely free. It hangs and swings, and only gravity, the swing limit and collisions shape it.</li>
+  <li><b>0.01 to 0.05</b>: it swings but drifts back towards the animated pose. Most gear sits here.</li>
+  <li><b>0.2 and up</b>: it barely leaves the animation. That's stiff, with small wobbles.</li>
+  <li><b>1</b>: it follows the animation exactly. That's no physics at all.</li>
+</ul>
+<p>It acts every step (60 times a second), so small numbers matter: 0.05 already removes most of a swing within a second. The chain's first node always follows the animation fully, whatever its value.</p>
+<div class="tip"><span class="callout-title">Too stiff?</span>Lower this first. A scarf at 0.02 to 0.05 feels "attached". At 0 to 0.005 it flows.</div>
+
+<h3>Wind</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Highest in game files</th><th>Stored</th></tr>
+<tr><td class="num">0.01</td><td>0 to 10</td><td>0.01 / 0.01</td><td>0.03 (tops), 0.05 (body), 1.0 (a few hairs)</td><td>node <code>wind_scale</code></td></tr>
+</table></div>
+<p>How much the game's wind moves this node. The game's own wind comes from the zone and weather, not from the file: every simulator's own wind vector is zero. So this value is purely "how strongly this bone reacts to the world's wind".</p>
+<ul>
+  <li>Values ten times the game's (0.05 to 0.15) give dramatic, flag-like movement outdoors. Increasing it towards the chain's tip makes the end flutter most.</li>
+  <li>Wind isn't simulated in Blender, so check it in game, in a windy zone.</li>
+</ul>
+
+<h3>Swing limit</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Loose end</th><th>Stored</th></tr>
+<tr><td class="num">60°</td><td>0° to 180°</td><td>70° / 89°</td><td>180° / 180°</td><td>node <code>cone_max_angle</code> (radians) and <code>cone_axis</code></td></tr>
+</table></div>
+<p>The furthest the next segment may swing away from its rest direction. It is a cone around the node's <b>cone axis</b>.</p>
+<figure class="diagram">
+<svg viewBox="0 0 720 230" role="img" aria-label="Swing limit cone">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="muted-fill"/></marker></defs>
+  <line x1="60" y1="40" x2="160" y2="40" stroke-width="10" stroke-linecap="round" class="bone"/>
+  <text x="40" y="26" class="small">parent bone</text>
+  <path d="M160 40 L110 200 A170 170 0 0 0 210 200 Z" class="chain-soft" opacity=".6"/>
+  <line x1="160" y1="40" x2="160" y2="210" class="muted" stroke-dasharray="5 4" marker-end="url(#a2)"/>
+  <text x="166" y="225" class="small">cone axis (rest direction)</text>
+  <line x1="160" y1="40" x2="190" y2="170" class="chain" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="160" cy="40" r="6" class="ink-fill"/>
+  <text x="214" y="120" class="small">inside the cone: free</text>
+  <text x="96" y="122" class="bold">θ</text>
+
+  <path d="M480 40 L430 200 A170 170 0 0 0 530 200 Z" class="chain-soft" opacity=".6"/>
+  <line x1="380" y1="40" x2="480" y2="40" stroke-width="10" stroke-linecap="round" class="bone"/>
+  <line x1="480" y1="40" x2="600" y2="110" class="bad" stroke-width="4" stroke-dasharray="6 4"/>
+  <text x="604" y="114" class="small" style="fill:var(--red)">swung too far</text>
+  <line x1="480" y1="40" x2="527" y2="180" class="chain" stroke-width="6" stroke-linecap="round"/>
+  <text x="536" y="186" class="small">pulled back to the cone's edge</text>
+  <circle cx="480" cy="40" r="6" class="ink-fill"/>
+</svg>
+<figcaption>A node's swing limit is a cone around its rest direction. A segment that swings outside it is turned back onto the cone's edge.</figcaption>
+</figure>
+<ul>
+  <li><b>Small (10° to 40°)</b>: a stiff piece that can only wobble, like a collar point or a short ribbon.</li>
+  <li><b>60° to 90°</b>: a skirt panel or coat tail.</li>
+  <li><b>180°</b>: no limit. The segment may point anywhere, as long hair and the loosest gear do.</li>
+</ul>
+<p>The cone axis is measured in the <b>parent bone's</b> frame, as the parent has swung. Every chain root in the game's files sits inside its cone in its parent's frame, and Blender-XIV writes new chains the same way. You don't set the axis: it's taken from the file, or worked out from the bone's rest direction (its head to the next node).</p>
+
+<h3>Starts a chain</h3>
+<p>Makes this bone start a chain of its own even when its parent is registered. See <a href="physics-setup.html#how-chains-are-formed">How chains are formed</a>.</p>
+
+<h2>Chain settings (first bone)</h2>
+<figure class="shot small" data-hint="Bone Properties > FFXIV Physics for a chain's FIRST bone: Damping, Max speed, Collide as, End length, Collides with, End collides.">
+  <img src="images/settings-chain.png" alt="Chain-wide settings on the first bone">
+  <figcaption>The chain-wide settings, shown on the first bone.</figcaption>
+</figure>
+
+<h3>Damping</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical (top / hair)</th><th>Loosest</th><th>Stored</th></tr>
+<tr><td class="num">0.1</td><td>0 to 1</td><td>0.1 / 0.01</td><td>0</td><td>chain <code>damping</code></td></tr>
+</table></div>
+<p>How much speed the chain loses each step. Each node keeps <code>1 - damping</code> of its velocity.</p>
+<ul>
+  <li><b>0</b>: no loss. It keeps swinging until gravity, pull and collisions stop it, so it's lively and bouncy. Hair mostly uses 0 to 0.01.</li>
+  <li><b>0.1</b>: gear's usual value. It settles in about a second.</li>
+  <li><b>0.3 and up</b>: it moves as if through water and stops swinging almost at once.</li>
+</ul>
+
+<h3>Max speed</h3>
+<div class="table-wrap"><table>
+<tr><th>Default</th><th>Range</th><th>Typical</th><th>Stored</th></tr>
+<tr><td class="num">4 m/s</td><td>0 to 100</td><td>4 (some gear 20, a few 1000)</td><td>chain <code>max_speed</code></td></tr>
+</table></div>
+<p>The fastest any node may move. It caps the whip-crack at the end of a fast turn and keeps a teleport or a mount-up from flinging the chain. Raise it for chains that should snap around quickly; lower it (1 to 2) for heavy, slow cloth.</p>
+
+<h3>Collide as</h3>
+<p><b>Spheres</b> (the game's usual): each node collides as a ball of its radius, so a thin shape can slip between two nodes. <b>Capsules</b>: the segments between nodes collide too, as tubes, so nothing slips between the bones. Body chains use capsules about half the time; hair and gear mostly use spheres. Use capsules for chains with long gaps between bones (a long scarf of few bones), or for anything that must not cut through a thin shape. Stored as chain <code>type</code> (0 spheres, 1 capsules).</p>
+
+<h3>End length</h3>
+<p>Where the chain's end node sits, past its last bone's head along that bone. 0 means at the last bone's tail (or where the file put it). See <a href="physics-setup.html#end-length-where-the-chain-ends">End length</a>. Stored as chain <code>last_bone_offset</code>.</p>
+
+<h3>Collides with</h3>
+<p>The collision shapes this chain keeps out of (or inside), separated by commas. The field suggests the shapes the armature and file have as you type. Names must match a shape exactly, or the export warns and leaves it out.</p>
+<ul>
+  <li>On a new chain, every node after the root collides with every listed shape.</li>
+  <li>On a chain from the <code>.phyb</code>, each node keeps its own collisions from the file. New shapes are added to the nodes that already collide with something. Names you remove are taken off every node.</li>
+</ul>
+
+<h3>End collides</h3>
+<p>Whether the chain's tip (the end node, for example a skirt's hem) collides too:</p>
+<ul>
+  <li><b>As in the file</b>: the file's choice (a new chain: yes).</li>
+  <li><b>Yes</b>: with what the last bone collides with.</li>
+  <li><b>No</b>: the tip passes through everything.</li>
+</ul>
+<p>Many game skirts leave the hem colliding with nothing, so the hem may clip the legs in big moves. Turn it on to stop that.</p>
+
+<h2>Armature settings (simulator)</h2>
+<figure class="shot small" data-hint="Object Data > FFXIV Physics (or the sidebar Physics panel), top part: Gravity, passes, Group, Show collision.">
+  <img src="images/settings-armature.png" alt="Armature physics settings">
+  <figcaption>The armature's settings: the simulator your registered chains go into.</figcaption>
+</figure>
+<p>All the chains you register (not the file's own) go into one simulator of their own, made from these. The file's own simulators keep their values.</p>
+<dl class="props">
+  <dt>Gravity <span class="badge">9.8</span></dt>
+  <dd>Meters per second squared, straight down. Every game file uses 9.8. Lowering it slows every chain's fall at once.</dd>
+  <dt>Constraint passes <span class="badge">2</span></dt>
+  <dd>How many times a step re-applies segment lengths and swing limits. More passes make long chains hold their length better (less stretch) but cost time. Every game file uses 2.</dd>
+  <dt>Collision passes <span class="badge">1</span></dt>
+  <dd>How many times each constraint pass resolves collisions. Every game file uses 1. Raise it only if a chain pushes through a shape in Blender.</dd>
+  <dt>Group <span class="badge">16</span></dt>
+  <dd>The simulator's physics group. The game's files never use 0 (none of 844 checked). Tops use 16, headgear 9, hair 3 to 6, skirts 2, ears 8, tails 14, faces 17 to 20. Use the number that matches what the chains are attached to.</dd>
+  <dt>Show collision</dt>
+  <dd>Draws every chain as the game collides it (blue) and every collision shape (orange) in the viewport.</dd>
+</dl>
+<h3>Simulation options</h3>
+<dl class="props">
+  <dt>Show simulation</dt>
+  <dd>Poses the physics bones as the last <b>Simulate Frames</b> moved them. Off shows the animation's own pose.</dd>
+  <dt>Settle first <span class="badge">1 s</span></dt>
+  <dd>Seconds the chains hang at the first frame before the simulated range starts, so they don't begin by falling from the rest pose.</dd>
+  <dt>Steps per second <span class="badge">60</span></dt>
+  <dd>The simulation rate. The game steps once per rendered frame, usually 60 times a second. The damping and pull values are per step, so a chain at a different rate behaves differently. Keep 60 to match the game.</dd>
+</dl>
+
+<h2>Collision shape settings (Empty)</h2>
+<figure class="shot small" data-hint="A collision Empty selected: the XIV sidebar Collision Shape panel (or Object > FFXIV Collision): Shape, Capsule end, Chains keep, radius.">
+  <img src="images/settings-collision.png" alt="Collision shape settings">
+  <figcaption>A collision Empty's settings.</figcaption>
+</figure>
+<dl class="props">
+  <dt>Collision shape</dt><dd>Writes this Empty into the <code>.phyb</code> as a shape.</dd>
+  <dt>Shape</dt><dd><b>Sphere</b>: a ball around the Empty, its display size the radius. <b>Capsule</b>: a rounded tube from this Empty to its <b>Capsule end</b>, with this Empty's size as the radius.</dd>
+  <dt>Capsule end</dt><dd>The Empty the capsule runs to (named <code>&lt;name&gt;.end</code>). It can sit on another bone, as the game's forearm capsule runs from the wrist to the elbow.</dd>
+  <dt>Chains keep</dt><dd><b>Outside</b> (usual): chains are pushed out of it. <b>Inside</b>: chains are kept inside it (the game holds the chest inside two spheres). <b>Either side</b>: chains stay on the side they started on.</dd>
+  <dt>Name</dt><dd>The Empty's name is the shape's name, at most 31 characters. Chains refer to shapes by this name.</dd>
+</dl>
+
+<h2>Values kept from the file</h2>
+<p>These are read and written back exactly, but have no control in Blender:</p>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th>What it is</th><th>In the game's files</th></tr>
+<tr><td>Friction</td><td>Chain: slows nodes sliding along a shape they touch</td><td>Almost always 0; some gear 0.1 to 0.5</td></tr>
+<tr><td>Collision damping</td><td>Chain: speed lost on hitting a shape</td><td>Always 0</td></tr>
+<tr><td>Repulsion</td><td>Chain: how hard shapes push the chain out</td><td>Almost always 1</td></tr>
+<tr><td>Cone axis</td><td>Node: the swing limit's center direction</td><td>Set per node; worked out for new chains</td></tr>
+<tr><td>Constraint plane</td><td>Node: a plane the node may be kept on one side of</td><td>Usually zero (off)</td></tr>
+<tr><td>Continuous collision flags</td><td>Node: shapes checked along the whole move, not just where it ends</td><td>Set on some chains</td></tr>
+<tr><td>Wind (simulator)</td><td>A constant wind for the simulator</td><td>Always zero</td></tr>
+<tr><td>Flags (simulator)</td><td>Unknown simulator options</td><td>New simulators use the game's usual 0x13</td></tr>
+</table></div>
+
+</main></body></html>

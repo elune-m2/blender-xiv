@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animations (.pap) - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Animations (.pap)</h1>
+<p class="lede">Import every animation in a <code>.pap</code> as Blender actions, edit them, and export them back into the same file, including animation for bones you added.</p>
+
+<h2>Import</h2>
+<p><span class="ui">File &gt; Import &gt; FFXIV Animation (.pap)</span>, or the sidebar's <span class="ui">PAP</span> button, puts the animation on the selected FFXIV armature.</p>
+<ul>
+  <li>Each animation in the file becomes its own action. A <code>.pap</code> often holds several; <code>action.pap</code> holds about 160. With more than one, actions are named <code>file:animation</code>.</li>
+  <li>The first action is assigned. Pick the others in the sidebar's <b>Animation</b> dropdowns.</li>
+  <li>Keys are on every frame at the game's 30 fps, with linear interpolation (the game samples straight between frames). The scene's frame rate and range follow unless you untick that.</li>
+  <li>Every bone is keyed, even bones the animation leaves at rest, so switching actions never leaves a bone in another animation's pose.</li>
+  <li>All four Havok kinds are decoded: spline compressed, interleaved, quantized and predictive.</li>
+</ul>
+<figure class="shot" data-hint="An animation imported: the sidebar Animation panel with a .pap and animation picked, the character mid-pose, the timeline below.">
+  <img src="images/anim-imported.png" alt="An imported animation">
+  <figcaption>An imported <code>.pap</code>: pick the file, then the animation.</figcaption>
+</figure>
+
+<h3>With no armature selected</h3>
+<p>The add-on builds one from the skeleton the animation is for:</p>
+<ol>
+  <li>The <b>Skeleton</b> file you choose in the import dialog, if any.</li>
+  <li>A skeleton beside the animation in the mod's own <code>chara/</code> folder, so modded skeletons come along. If the animation moves more bones than the game's skeleton has, the <code>.sklb</code> there that fits it best is used.</li>
+  <li>Otherwise the game's skeleton, read from your install, with its physics. The race comes from the animation's path or the skeleton name inside it; <b>Race</b> in the dialog names it when neither says.</li>
+</ol>
+<div class="warn"><span class="callout-title">Right skeleton, right race</span>Animations name bones by their place in the skeleton they were made for. On another race's skeleton, the wrong bones move.</div>
+
+<h3>Additive animations</h3>
+<p>Damage flinches (such as <code>cbna_add_dmg_f</code> in <code>idle.pap</code>) hold changes to a pose, not poses. They're shown on the rest pose and marked additive, and exported back as changes, as the game expects.</p>
+
+<h2>Export</h2>
+<p><span class="ui">File &gt; Export &gt; FFXIV Animation (.pap)</span>, or <span class="ui">Export PAP</span> in the sidebar, writes the armature's active action, or every action imported from the same <code>.pap</code>, back into that file.</p>
+<ul>
+  <li>Each action goes over its own animation. The header, names, other animations and the timelines (the sounds and effects each animation plays) are kept.</li>
+  <li>Each action is written from its first keyframe to its last. Keys past the original's end make it longer. For a different stretch, turn on <b>Manual Frame Range</b> in the action's properties.</li>
+  <li><b>Template</b> writes into another <code>.pap</code> instead, for example to give a new action the timelines of an existing emote.</li>
+  <li><b>Skeleton</b>: set it to the <code>.sklb</code> your mod ships, and tracks are written in that skeleton's bone order, by name.</li>
+  <li>Encoding is the game's (spline compressed), every frame kept: positions and scales at 16 bits, rotations at 48 bits. Re-exported game animations stay within 0.01°. Files come out 2 to 3 times larger than the game's.</li>
+  <li>Physics simulation is left out, because the game simulates those bones itself. <span class="ui">Bake to Keyframes</span> puts it in if you want it.</li>
+</ul>
+
+<h2>Animating bones you added</h2>
+<p>The game's own animations have no tracks for bones that didn't exist when they were made, so in those an added bone just follows its parent. To make it move:</p>
+<ol class="steps">
+  <li>Add the bone to the armature.</li>
+  <li>Export the skeleton (<code>.sklb</code>).</li>
+  <li>Animate the bone in an action, usually on top of an imported game animation.</li>
+  <li>Export the <code>.pap</code>.</li>
+  <li>Ship both files together in your mod.</li>
+</ol>
+<div class="note"><span class="callout-title">Borrowed animations</span>Some races play another race's files: a c0201 character plays c0101's <code>move_b.pap</code> (the strafes) through the mappers. For added bones to move in those, ship your skeleton at that race's skeleton path too (<code>skl_c0101b0001.sklb</code>), exported with this add-on so the mappers carry the added bones. A bone added to one race's skeleton is not in the others: add it to each race you want it on.</div>
+
+</main></body></html>

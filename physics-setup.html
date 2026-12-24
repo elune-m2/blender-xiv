@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics bones and chains - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Physics bones and chains</h1>
+<p class="lede">Load a skeleton's <code>.phyb</code> to edit the game's own chains, or register bones of your own so they swing. Both end up in one <code>.phyb</code> you export next to the skeleton.</p>
+
+<h2>Where the controls are</h2>
+<ul>
+  <li><span class="path">3D Viewport &gt; Sidebar (N) &gt; <b>XIV</b> &gt; <b>Physics</b> tab</span>: the armature's <code>.phyb</code>, simulation and collision shapes. <b>Active Bone</b> under it shows the selected pose bone's physics.</li>
+  <li><span class="path">Properties &gt; Object Data (armature) &gt; <b>FFXIV Physics</b></span>: the same armature settings.</li>
+  <li><span class="path">Properties &gt; Bone &gt; <b>FFXIV Physics</b></span>: the same bone settings.</li>
+  <li><span class="path">Pose Mode &gt; <b>Pose</b> menu</span>: Register / Unregister Physics Bones, Add Bone to Chain, Add Collision Sphere / Capsule, Collision Capsule / Sphere from Mesh, Physics Radius from Mesh.</li>
+</ul>
+<div class="two-up">
+<figure class="shot small" data-hint="XIV sidebar with the Physics tab picked (armature selected, a .phyb loaded).">
+  <img src="images/physics-sidebar-panel.png" alt="The XIV sidebar's Physics panel">
+  <figcaption>The sidebar's <b>Physics</b> panel.</figcaption>
+</figure>
+<figure class="shot small" data-hint="The Active Bone sub-panel with a chain's first bone selected, showing the chain settings.">
+  <img src="images/physics-active-bone.png" alt="The Active Bone panel">
+  <figcaption><b>Active Bone</b>: the selected bone's physics. A chain's first bone also shows the chain-wide settings.</figcaption>
+</figure>
+</div>
+
+<h2>Loading a skeleton's physics</h2>
+<ol class="steps">
+  <li><b>Import the skeleton</b> (<span class="ui">File &gt; Import &gt; FFXIV Skeleton</span>). If a <code>phy_</code> file lies next to the <code>.sklb</code>, it is loaded with it. Otherwise use <span class="ui">File &gt; Import &gt; FFXIV Physics (.phyb)</span> or <span class="ui">Load .phyb</span> in the Physics panel.</li>
+  <li>Leave <b>Set up physics</b> on (the default, in both imports). It turns the file into things you can see and edit:
+    <ul>
+      <li>Every chain becomes registered physics bones carrying the file's values.</li>
+      <li>Every capsule and sphere becomes a collision-shape Empty on its bone.</li>
+    </ul></li>
+  <li>Select a chain bone in Pose Mode and look at <b>Active Bone</b>: these are the file's numbers.</li>
+</ol>
+<p>A few chains can't be turned into bones and stay as the file has them:</p>
+<ul>
+  <li>a chain whose bones aren't one parent-to-child line in the armature;</li>
+  <li>a chain that shares a bone with another chain;</li>
+  <li>a chain on bones the armature doesn't have.</li>
+</ul>
+<p>They are still exported unchanged, and still simulated in Blender.</p>
+<div class="note"><span class="callout-title">Set Up from .phyb</span>The armature panel's <span class="ui">Set Up from .phyb</span> does the setup again, throwing away edits to the set-up chains and shapes. To register bones by hand on top of the file without touching its chains, turn <b>Set up physics</b> off when importing.</div>
+
+<h2>Registering bones</h2>
+<ol class="steps">
+  <li>Enter <b>Pose Mode</b> and select the bones that should swing, top to bottom (for a scarf, <code>scarf_a</code> to <code>scarf_g</code>).</li>
+  <li>Choose <span class="ui">Pose &gt; Register Physics Bones</span>. You can also tick <b>FFXIV Physics</b> in a bone's properties, or in the Active Bone header.</li>
+  <li>Set the values (see <a href="physics-settings.html">Every setting explained</a>). Chain-wide ones go on the first bone.</li>
+  <li>Try it with <span class="ui">Live Physics</span> (see <a href="physics-simulation.html">Simulating in Blender</a>).</li>
+  <li>Export the skeleton and the physics (see <a href="#exporting">Exporting</a>).</li>
+</ol>
+<p><span class="ui">Pose &gt; Unregister Physics Bones</span> takes them off again.</p>
+
+<h2>How chains are formed</h2>
+<p>You never make a chain directly. Chains come from which bones are registered and how they are parented:</p>
+<ul>
+  <li><b>A row is one chain.</b> Registered bones where each is the only registered child of the one before form one chain, from the topmost down.</li>
+  <li><b>A fork ends a chain.</b> A bone with more than one registered child ends its chain there, and each child starts a chain of its own. That's how a skirt is made: one bone at the waist, a chain per panel hanging from it.</li>
+  <li><b>Starts a chain</b> on a bone forces a new chain to start there, even under a registered parent.</li>
+  <li><b>The first bone pivots, the rest follow.</b> The first bone's head stays where the animation puts it. Everything below swings.</li>
+  <li><b>The chain ends at the last bone's tail</b>, unless the first bone's <b>End length</b> says otherwise.</li>
+</ul>
+<figure class="diagram">
+<svg viewBox="0 0 720 250" role="img" aria-label="Chains formed from registered bones: a row, a fork, and Starts a chain">
+  <text x="40" y="24" class="bold">A row: one chain</text>
+  <line x1="90" y1="40" x2="90" y2="80" stroke-width="10" stroke-linecap="round" class="bone"/>
+  <polyline points="90,80 90,130 90,180 90,230" class="chain" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="90" cy="80" r="6" class="ink-fill"/><circle cx="90" cy="130" r="5" class="chain-fill"/><circle cx="90" cy="180" r="5" class="chain-fill"/><circle cx="90" cy="230" r="5" class="chain-fill"/>
+  <text x="104" y="84" class="small">first bone</text><text x="104" y="234" class="small">end</text>
+
+  <text x="270" y="24" class="bold">A fork: one chain per child</text>
+  <line x1="360" y1="40" x2="360" y2="80" stroke-width="10" stroke-linecap="round" class="bone"/>
+  <polyline points="360,80 300,130 280,180 270,230" class="chain" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="360,80 360,140 360,200 360,240" class="acc" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="360,80 420,130 440,180 450,230" class="good" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="360" cy="80" r="7" class="ink-fill"/>
+  <text x="372" y="70" class="small">registered waist bone</text>
+  <text x="250" y="248" class="small">three chains, each pivoting at the waist bone</text>
+
+  <text x="530" y="24" class="bold">Starts a chain</text>
+  <polyline points="600,50 600,100 600,140" class="chain" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="600,140 600,190 600,235" class="acc" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="600" cy="50" r="6" class="ink-fill"/><circle cx="600" cy="140" r="7" class="ink-fill"/>
+  <text x="586" y="144" class="small" text-anchor="end">Starts a chain ticked:</text>
+  <text x="586" y="160" class="small" text-anchor="end">a second chain pivots here</text>
+</svg>
+<figcaption>How registered bones become chains. Each color is one chain; the large dot at its top is where it pivots.</figcaption>
+</figure>
+
+<h3>End length: where the chain ends</h3>
+<p>The game needs a point past the last bone: the end node, which the last bone points at. By default that is the last bone's tail in Blender. To end the chain somewhere else without moving a game bone's tail (which would change its rest pose), set <b>End length</b> on the chain's first bone. The end is then that far from the last bone's head, along the bone. Chains loaded from a <code>.phyb</code> keep the file's own end until you change it.</p>
+
+<h2>Adding a bone to a chain</h2>
+<p>Longer chains bend more smoothly. <span class="ui">Add Bone to Chain</span> (Pose menu, or the bone's FFXIV Physics panel) adds a bone at the end of the active bone's chain:</p>
+<ul>
+  <li>It splits the chain's last segment (from the last bone to the end). <b>Split at</b> 0.5 puts the new bone halfway, so the chain bends there too.</li>
+  <li>It takes the last bone's orientation and physics values.</li>
+  <li>It is named with the next letter: <code>j_sk_f_c_l</code> becomes <code>j_sk_f_d_l</code>.</li>
+  <li>On a chain from the <code>.phyb</code>, export adds it to the file's own chain. Connectors and other links to the chain's end follow it.</li>
+</ul>
+<div class="warn"><span class="callout-title">Weight the mesh to it</span>A new bone moves nothing until the mesh is weighted to it. Export the skeleton too: the bone only exists in game through your <code>.sklb</code>.</div>
+
+<h2>Taking over a chain from the file</h2>
+<p>If you register a bone the <code>.phyb</code> already simulates (with <b>Set up physics</b> off), your chain takes the file's chain over:</p>
+<ul>
+  <li>The bone starts from the file's values.</li>
+  <li>On export the file's chain is removed and yours is written in its place.</li>
+  <li>Where your chain runs as the file's did, the file's cone axes and chain end are kept.</li>
+  <li>Connectors, springs and attracts that pointed at the removed chain are dropped. The rest are renumbered.</li>
+</ul>
+
+<h2>Exporting</h2>
+<p>Two ways to write the <code>.phyb</code>:</p>
+<ul>
+  <li><span class="ui">File &gt; Export &gt; FFXIV Physics (.phyb)</span>, or <span class="ui">Export .phyb</span> in the Physics panel. <b>Template</b> adds the registered chains to another <code>.phyb</code> instead of the armature's own.</li>
+  <li><span class="ui">File &gt; Export &gt; FFXIV Skeleton</span> writes it next to the <code>.sklb</code> automatically, when bones are registered or there are collision shapes (the <b>Physics</b> option, on by default).</li>
+</ul>
+<h3>What export changes</h3>
+<ul>
+  <li><b>Chains set up from the file</b> are written back into the file's own chains, changing only the values you changed. Friction, cone axes, chain ends, connectors, springs and attracts stay.</li>
+  <li><b>Chains you registered</b> go into one new simulator, with the armature panel's gravity, passes and group.</li>
+  <li><b>An unregistered set-up chain</b> is taken out of the file. <b>A chain whose bones you changed</b> (one added or removed, other than Add Bone to Chain) is written as a new chain.</li>
+  <li><b>Collision shapes</b> you moved, resized, added or deleted are written as they are now. Untouched ones keep their exact bytes.</li>
+  <li>With nothing changed, the export is <b>byte-identical</b> to the file you imported. This was checked on 5,796 distinct <code>.phyb</code> files.</li>
+</ul>
+<p>Read the export's report. It lists the chains updated, added and removed, and warns about anything it couldn't write, such as a <b>Collides with</b> name with no matching shape. Every warning means part of the setup didn't make it into the file.</p>
+
+<h2>Putting it in a mod</h2>
+<ol class="steps">
+  <li>Export the <code>.sklb</code> (with any bones you added) and the <code>.phyb</code>.</li>
+  <li>Put both in the mod at the game paths: for a top, <code>chara/human/c0701/skeleton/top/t0724/skl_c0701t0724.sklb</code> and <code>…/phy_c0701t0724.phyb</code>.</li>
+  <li>Make sure the gear's EST entry points at that skeleton number.</li>
+  <li>Ship the <code>.mdl</code> weighted to the physics bones.</li>
+  <li>In game, after changing files: <code>/penumbra redraw</code>.</li>
+</ol>
+<div class="warn"><span class="callout-title">Common mistakes</span>
+<ul>
+  <li>Two mods both replacing the same <code>.phyb</code> or <code>.sklb</code>: only the higher priority one counts.</li>
+  <li>A <code>.phyb</code> path that maps to the wrong file (for example the <code>.sklb</code>): the game reads garbage and no physics run.</li>
+  <li>A mesh weighted to groups that aren't bones (leftovers such as <code>neutral_bone</code>): that share of the weight doesn't follow the physics, so the mesh looks stiff or spiky. See <a href="physics-tuning.html#spikes-and-stretched-vertices">Spikes and stretched vertices</a>.</li>
+</ul></div>
+
+</main></body></html>

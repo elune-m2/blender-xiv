@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How FFXIV physics works - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>How FFXIV physics works</h1>
+<p class="lede">Hair, tails, ears, skirts, scarves and capes swing in game because of one small file next to the skeleton: the <code>.phyb</code>. This page explains what is in it and how the game uses it. The next pages show how Blender-XIV lets you see, edit and simulate all of it.</p>
+
+<figure class="shot" data-hint="A character in game (or in Blender with Live Physics on) mid-swing: hair, skirt or scarf clearly bent by motion.">
+  <img src="images/physics-hero.png" alt="Physics bones swinging">
+  <figcaption>Physics bones are ordinary skeleton bones that the game moves itself, on top of the animation.</figcaption>
+</figure>
+
+<h2>No ragdolls: only chains of bones</h2>
+<p>FFXIV has no ragdoll or cloth simulation. The only bone physics the game runs is a set of <b>chains</b>: short rows of bones, each hanging from a parent that the animation moves. Every frame the game:</p>
+<ol>
+  <li>Plays the animation, which places every bone, including the chain bones.</li>
+  <li>Pins each chain's first bone to where the animation put it.</li>
+  <li>Lets the rest of the chain trail behind. It falls under gravity, gets blown by wind and loses speed to damping. It can also be pulled back towards the animated pose.</li>
+  <li>Keeps each segment its own length and within its swing limit.</li>
+  <li>Pushes the chain out of the collision shapes it is told to avoid, for example the shoulders, thighs or back.</li>
+  <li>Turns each chain bone to point along the simulated chain, so the mesh weighted to it follows.</li>
+</ol>
+<p>Nothing collides with anything it isn't told to. A chain never hits another chain, and the collision shapes never move each other. They are fixed to their bones and simply ride along with the animation.</p>
+
+<h2>Where the file lives</h2>
+<p>Each skeleton part can have a physics file beside it, named like the skeleton with <code>phy_</code> in place of <code>skl_</code>:</p>
+<div class="table-wrap"><table>
+<tr><th>Skeleton</th><th>Physics</th><th>What it moves</th></tr>
+<tr><td><code>skeleton/base/b0001/skl_c0101b0001.sklb</code></td><td><code>phy_c0101b0001.phyb</code></td><td>The body: chest, tail, ears, and the body collision shapes</td></tr>
+<tr><td><code>skeleton/hair/h0012/skl_c0101h0012.sklb</code></td><td><code>phy_c0101h0012.phyb</code></td><td>One hairstyle</td></tr>
+<tr><td><code>skeleton/top/t0724/skl_c0701t0724.sklb</code></td><td><code>phy_c0701t0724.phyb</code></td><td>One piece of body gear (a coat's tails, a scarf, a skirt)</td></tr>
+<tr><td><code>skeleton/face/f0001/skl_c0101f0001.sklb</code></td><td><code>phy_c0101f0001.phyb</code></td><td>A face (some have ear or whisker chains)</td></tr>
+</table></div>
+<p>All paths start with <code>chara/human/&lt;race&gt;/</code>. The game only loads physics for a part that has a skeleton, and a chain can only move bones that skeleton has. So a mod that adds physics bones ships both files: the <code>.sklb</code> with the new bones, and the <code>.phyb</code> that simulates them.</p>
+<div class="game"><span class="callout-title">In game</span>The game turns on gear physics only for gear that has a skeleton entry. In Penumbra that is the item's <b>EST</b> manipulation (for tops, <code>Body</code> EST). If your physics never move, check that the gear's EST points at your skeleton number, that both files are at the right paths, and that the mod is enabled in the collection the character uses.</div>
+
+<h2>What is inside a .phyb</h2>
+<p>A <code>.phyb</code> has two halves: the collision shapes, and one or more simulators that hold the chains.</p>
+<figure class="diagram">
+<svg viewBox="0 0 760 360" role="img" aria-label="The structure of a .phyb file">
+  <rect class="box" x="10" y="10" width="200" height="40" rx="8"/><text x="24" y="35" class="bold">phy_xxxx.phyb</text>
+  <path class="muted" d="M40 50 V90 M40 90 H70 M40 50 V250 H70" stroke-width="1.5"/>
+  <rect class="shape" x="70" y="72" width="300" height="56" rx="8"/>
+  <text x="84" y="94" class="bold">Collision shapes</text>
+  <text x="84" y="114" class="small">capsules and spheres, each fixed to a bone (named, 31 chars max)</text>
+  <rect class="chain-soft" x="70" y="150" width="660" height="200" rx="10"/>
+  <text x="84" y="173" class="bold">Simulator</text><text x="160" y="173" class="small">(one or more) gravity, wind, constraint and collision passes, group, flags</text>
+  <rect class="box" x="90" y="188" width="190" height="64" rx="8"/>
+  <text x="102" y="210" class="bold">Collision references</text>
+  <text x="102" y="228" class="small">which shapes, and the side</text>
+  <text x="102" y="244" class="small">chains keep: out, in, either</text>
+  <rect class="box" x="296" y="188" width="200" height="146" rx="8"/>
+  <text x="308" y="210" class="bold">Chains</text>
+  <text x="308" y="228" class="small">damping, max speed, friction,</text>
+  <text x="308" y="244" class="small">repulsion, spheres or capsules</text>
+  <rect class="box" x="312" y="258" width="168" height="66" rx="6"/>
+  <text x="322" y="278" class="bold">Nodes</text><text x="370" y="278" class="small">one per bone + end</text>
+  <text x="322" y="296" class="small">radius, gravity, pull, wind,</text>
+  <text x="322" y="312" class="small">swing limit, collision mask</text>
+  <rect class="box" x="512" y="188" width="204" height="146" rx="8"/>
+  <text x="524" y="210" class="bold">Links</text>
+  <text x="524" y="230" class="small">Attracts: pull a node to a point</text>
+  <text x="524" y="246" class="small">on a bone (holds the chest up)</text>
+  <text x="524" y="266" class="small">Pins, springs, connectors,</text>
+  <text x="524" y="282" class="small">collision connectors, post</text>
+  <text x="524" y="298" class="small">alignments: tie chains together</text>
+  <text x="524" y="320" class="small">(kept from the file)</text>
+</svg>
+<figcaption>A <code>.phyb</code>: shapes at the top, then simulators. Each simulator lists the shapes its chains may collide with, its chains (each a row of nodes), and links between chains.</figcaption>
+</figure>
+
+<h3>Simulators</h3>
+<p>A simulator is a group of chains that share settings: gravity (always 9.8 m/s² straight down in the game's files), wind, how many constraint and collision passes each step makes, and a physics <b>group</b> number. Every game file uses a non-zero group. Tops use 16, hair 3 to 6, the body 2 and 4 to 8, faces 17 to 20. A file can have several simulators; the body file has one for the chest, one for the tail, one per ear, and so on.</p>
+
+<h3>Chains and nodes</h3>
+<p>A chain is a list of <b>nodes</b>, one per bone from the top down, plus an extra node for the chain's end. The first node is the root. It never moves on its own, because it is pinned to the animation. Each node after it is a point the simulation moves. The bone between two nodes is turned to point from one to the next.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 720 330" role="img" aria-label="A physics chain: parent bone, root node, simulated nodes, end node, radius, animated pose and gravity">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="muted-fill"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="acc-fill"/></marker>
+  </defs>
+  <!-- parent bone -->
+  <line x1="90" y1="40" x2="200" y2="70" stroke-width="12" stroke-linecap="round" class="bone"/>
+  <text x="40" y="28" class="small">parent bone (moved by the animation only)</text>
+  <!-- animated pose -->
+  <polyline points="200,70 300,105 390,150 470,200 530,255" class="muted" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="300" cy="105" r="4" class="muted-fill"/><circle cx="390" cy="150" r="4" class="muted-fill"/><circle cx="470" cy="200" r="4" class="muted-fill"/><circle cx="530" cy="255" r="4" class="muted-fill"/>
+  <text x="480" y="128" class="small">animated pose: where the</text>
+  <text x="480" y="143" class="small">animation would put the chain</text>
+  <!-- pull arrows -->
+  <line x1="318" y1="170" x2="372" y2="156" class="acc" stroke-width="1.6" marker-end="url(#arrA)"/>
+  <line x1="352" y1="238" x2="455" y2="207" class="acc" stroke-width="1.6" marker-end="url(#arrA)"/>
+  <text x="386" y="236" class="small" style="fill:var(--accent)">Pull to animation</text>
+  <!-- simulated chain -->
+  <polyline points="200,70 282,128 315,183 343,243 352,300" class="chain" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="282" cy="128" r="16" class="chain" stroke-dasharray="3 3"/>
+  <circle cx="315" cy="183" r="16" class="chain" stroke-dasharray="3 3"/>
+  <circle cx="343" cy="243" r="16" class="chain" stroke-dasharray="3 3"/>
+  <circle cx="352" cy="300" r="16" class="chain" stroke-dasharray="3 3"/>
+  <circle cx="200" cy="70" r="8" class="ink-fill"/>
+  <circle cx="282" cy="128" r="6" class="chain-fill"/><circle cx="315" cy="183" r="6" class="chain-fill"/><circle cx="343" cy="243" r="6" class="chain-fill"/>
+  <circle cx="352" cy="300" r="6" class="chain-fill"/>
+  <text x="212" y="62" class="bold">root node</text>
+  <text x="212" y="47" class="small">pinned to the animation</text>
+  <text x="150" y="190" class="small">bone 2</text><line x1="190" y1="186" x2="296" y2="158" class="muted" marker-end="url(#arr)"/>
+  <text x="194" y="306" class="bold">end node</text>
+  <text x="168" y="322" class="small">the chain's tip (End length)</text>
+  <line x1="256" y1="303" x2="330" y2="301" class="muted" marker-end="url(#arr)"/>
+  <line x1="359" y1="180" x2="400" y2="96" class="muted"/>
+  <text x="404" y="92" class="small">Radius: the node's collision size</text>
+  <!-- gravity -->
+  <line x1="640" y1="190" x2="640" y2="270" class="ink" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="612" y="180" class="bold">gravity</text>
+</svg>
+<figcaption>A chain of four bones. Blue: where the simulation puts it, hanging under gravity. Dashed: where the animation would put it. <b>Pull to animation</b> draws each node towards the dashed pose. The dotted circles are each node's <b>radius</b>, the size it collides as.</figcaption>
+</figure>
+
+<p>Values that belong to the whole chain (damping, max speed, whether it collides as spheres or capsules) are stored once per chain. Values that can change along the chain (radius, gravity, pull, wind, swing limit) are stored per node. That's how a skirt can be stiff at the waist and loose at the hem.</p>
+
+<h3>Collision shapes</h3>
+<p>Shapes are capsules (a rounded tube between two points, which can sit on two different bones) and spheres. Each is fixed to a bone at an offset, so it moves with the animation but is never simulated itself. A simulator lists the shapes it uses, with the side its chains must stay on. Each node then has a <b>collision mask</b>: which of those listed shapes it collides with. A mask has 32 bits, so a simulator can list at most 32 shapes for collision.</p>
+<p>The body file (<code>phy_c0101b0001.phyb</code> and friends) holds the standard body shapes: the spine, neck, upper arms, forearms, thighs, legs, hips and the chest spheres. Gear and hair files usually list their own, often copies of the body's.</p>
+
+<h3>Links between chains</h3>
+<p>Simulators can also hold records that tie things together:</p>
+<ul>
+  <li><b>Attracts</b> pull one node towards a point fixed on a bone. The body uses them to hold the chest's ends in front of the ribs.</li>
+  <li><b>Pins</b> fix a node to a bone.</li>
+  <li><b>Springs</b> and <b>connectors</b> keep two nodes of different chains apart or together, which is how a skirt's panels stay side by side.</li>
+  <li><b>Collision connectors</b> and <b>post alignments</b> are rarer refinements.</li>
+</ul>
+<p>Blender-XIV keeps all of these exactly as the file has them, and renumbers them when you remove or extend chains. The simulation in Blender uses attracts. The others are kept but not simulated (see <a href="physics-simulation.html#what-it-leaves-out">what it leaves out</a>).</p>
+
+<h2>How Blender-XIV shows it</h2>
+<div class="table-wrap"><table>
+<tr><th>In the .phyb</th><th>In Blender</th></tr>
+<tr><td>A chain</td><td>Bones marked <b>Physics bone</b>, in a parent-to-child row. Chain-wide values live on the first bone.</td></tr>
+<tr><td>A node</td><td>A registered bone's <b>FFXIV Physics</b> settings (radius, gravity, pull, wind, swing limit)</td></tr>
+<tr><td>The end node</td><td>The last bone's tail, or <b>End length</b> along it</td></tr>
+<tr><td>A collision shape</td><td>An Empty parented to a bone: a sphere, or a capsule from it to its <code>.end</code> Empty</td></tr>
+<tr><td>Collision references and masks</td><td>The chain's <b>Collides with</b> list, and each Empty's <b>Chains keep</b> side</td></tr>
+<tr><td>A simulator</td><td>The armature's <b>FFXIV Physics</b> panel (gravity, passes, group) for chains you add. The file's own simulators are kept as they are.</td></tr>
+<tr><td>Attracts, pins, springs, connectors</td><td>Not shown. Kept from the file and renumbered as needed.</td></tr>
+</table></div>
+<figure class="shot" data-hint="Viewport with Show collision on: blue chain capsules and orange collision shapes on a character.">
+  <img src="images/physics-viewport-overlay.png" alt="Chains in blue and collision shapes in orange">
+  <figcaption>With <b>Show collision</b> on, the viewport draws every chain as the game collides it (blue) and every collision shape (orange).</figcaption>
+</figure>
+
+<div class="tip"><span class="callout-title">Next</span>Read <a href="physics-setup.html">Physics bones and chains</a> to load a file and register your own bones, or jump to <a href="physics-settings.html">Every setting explained</a>.</div>
+
+</main></body></html>

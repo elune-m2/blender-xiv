@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Library - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Game Library</h1>
+<p class="lede">Browse the game's models, skeletons and animations, and your Penumbra mods' files, sorted the way TexTools sorts them. Import any of them with everything that goes with it.</p>
+
+<h2>Opening it</h2>
+<p>In the XIV sidebar (<span class="ui">N</span> in the 3D view), click the <span class="ui">Library</span> tab and then <span class="ui">Load Library</span>. The first load reads the game's item list and takes about a second. After that the list updates as soon as you change a dropdown.</p>
+<figure class="shot small" data-hint="The Game Library panel with Gear > Body > a race picked, the list with item icons, and the big preview below.">
+  <img src="images/library-panel.png" alt="The Game Library panel">
+  <figcaption>Gear, body slot, for one race: each row has the item's icon and an Import button.</figcaption>
+</figure>
+
+<h2>Sorting</h2>
+<p>The row of buttons at the top picks where files come from:</p>
+<ul>
+  <li><b>Game</b>: the game's own files only. Mods are ignored, even for the skeletons and physics an import brings.</li>
+  <li><b>Penumbra</b>: only the files your active mods change or add.</li>
+  <li><b>Both</b> (the default): the game, with the active mods' files over it. A row a mod changes shows a package icon, and its import reads the mod's file.</li>
+</ul>
+<p>The dropdowns below narrow the list:</p>
+<table>
+  <tr><th>Category</th><th>Sorted by</th></tr>
+  <tr><td>Gear</td><td>Slot (head, body, hands, legs, feet, earrings, necklace, bracelets, rings), then race. Rows are item names from the game's item list.</td></tr>
+  <tr><td>Weapons</td><td>Main hand or off hand.</td></tr>
+  <tr><td>Character</td><td>Part (body, face, hair, tail, ears), then race.</td></tr>
+  <tr><td>Monsters</td><td>Every monster model NPCs use.</td></tr>
+  <tr><td>Demihumans</td><td>Every demihuman model NPCs use.</td></tr>
+  <tr><td>Animations</td><td>Skeleton (a race, or <span class="ui">Other skeleton...</span> with a code such as <code>m0001</code>), then kind (emote, ability, battle, resident...), a class (Warrior, White Mage...) or a weapon (Greataxe, Sword and Shield...).</td></tr>
+  <tr><td>Skeletons</td><td>Race: the body skeleton and physics, and every gear, hair and face skeleton of that race.</td></tr>
+</table>
+<p>The button beside the race dropdown picks the active armature's skeleton. Type in the list's filter field (the small arrow under the list) to search by name.</p>
+<div class="note"><p>Gear a race has no model of its own shows the model the game uses for it instead (for example, a Miqo'te man's body piece that the game takes from the Midlander man's).</p></div>
+
+<h2>Pictures and hover text</h2>
+<ul>
+  <li>Gear and weapons show the item's own icon from the game.</li>
+  <li>Character parts, monsters and demihumans show a quick render of the model, made in the background as rows scroll into view.</li>
+  <li>Click a row's name to see a large render of the model under the list.</li>
+  <li>Hover a row's name or its Import button to see its game path, the mod it comes from, and what importing it brings.</li>
+</ul>
+<div class="warn"><p>Blender's sidebar can't show a picture in a hover tooltip; it only shows text there. That is why the large picture appears when you click the name instead.</p></div>
+
+<h2>What an import brings</h2>
+<p>The Import button next to a name, or the large Import button under the preview, brings in:</p>
+<ol class="steps">
+  <li><b>The model</b>, as with <a href="models.html">model import</a>.</li>
+  <li><b>Its skeleton</b>: the race's (or monster's, or demihuman's) body skeleton, with its physics file set up as physics bones. If an FFXIV armature of that skeleton is selected, the model goes on it instead.</li>
+  <li><b>The gear, hair or face skeleton</b> the model uses, with its own physics, when it has one. The game picks it per race from its skeleton tables; the library does the same, including the changes a mod makes to those tables.</li>
+  <li><b>Materials and textures</b>, from the same source as the model: the game, or your active mods first. See <a href="models.html">Models</a> for how they're set up.</li>
+  <li><b>Animations</b>: by default, standing, walking and running (the skeleton's <code>idle</code>, <code>move_a</code> and <code>move_b</code>). Every other animation of the skeleton is listed under <span class="ui">Animations</span>, ready to import.</li>
+</ol>
+<p>The <span class="ui">Import Brings</span> box under the list turns these on and off:</p>
+<ul>
+  <li><b>Gear, Hair &amp; Face Skeletons</b>: the extra skeleton (step 3).</li>
+  <li><b>Physics</b>: set up the physics files as physics bones.</li>
+  <li><b>Materials &amp; Textures</b>: the model's materials, with their textures loaded and connected.</li>
+  <li><b>Use Penumbra Animations</b> (on by default): for the set picked in the Animations dropdown (Basic, a class such as White Mage or Warrior, or a weapon), your active mods' animations are imported where they have them, and the game's for the rest. A mod's file wins over every game file: the one for your race's own skeleton or one it borrows from, else the same animation made for another race. For a class or weapon, a mod that changes it comes in whole: a White Mage pack's limit break, casts and other animations come with its abilities. Off: only the game's, and Penumbra isn't read. This doesn't depend on the source picked at the top. The report says how many came from Penumbra. It works for <span class="ui">Import Animations</span> too.</li>
+  <li><b>Animations</b>: <b>None</b>, <b>Basic</b> (the three above), <b>All</b>, one <b>class</b> or one <b>weapon</b>.
+    <ul>
+      <li>A <b>class</b> brings that class's own animations: its abilities, limit breaks and casts (for example Warrior's come from <code>bt_common/ability/2ax_warrior/</code>).</li>
+      <li>A <b>weapon</b> brings what the weapon does whatever the class: its battle stance, auto-attacks, weaponskills and battle emotes (for example the Greataxe's come from <code>bt_2ax_emp/</code>).</li>
+      <li>Both lists are read from the game's files, so new classes and weapons show up on their own. They are for player races; monsters have none. Over 40 animations import a few at a time (Esc stops).</li>
+    </ul></li>
+</ul>
+<div class="warn"><p><b>All</b> means every animation in <code>bt_common</code> the skeleton plays (not the weapons' own folders), including the ones it borrows from other races: over 3,000 files for a player race. They import a few at a time (the status bar counts them; Esc stops), and each is stored in the .blend, so the file grows large. Picking the ones you need from the Animations list is usually better.</p></div>
+
+<h3>Import Animations</h3>
+<p><span class="ui">Import Animations</span>, under the Animations dropdown, imports just what the dropdown has picked (Basic, All, a class or a weapon) onto the selected armature. It reads them from the source picked at the top of the library:</p>
+<ul>
+  <li><b>Game</b>: the game's own files.</li>
+  <li><b>Penumbra</b>: only the animations your active mods change or add.</li>
+  <li><b>Both</b>: the game's, with your active mods' files used in their place where a mod changes one, plus any the mods add.</li>
+</ul>
+<p>Each animation comes in once: the skeleton's own file, or else the nearest race it borrows from, as in the game. The button is off while the dropdown says None.</p>
+
+<h3>Animations a race borrows</h3>
+<p>Most races play many animations made for another race's skeleton. Every body skeleton names the skeletons it borrows from, nearest first. For example, the Miqo'te woman (c0801) borrows from the Midlander man (c0101) and the Miqo'te man (c0701). The Animations list follows the same chain as the game: a race's own file wins, and a borrowed one is marked with the race it comes from, such as <code>emote/dance01  (c0101)</code>.</p>
+
+<h3>Gear, hair and face skeletons</h3>
+<p>Gear with moving parts (coat tails, scarves), most hair and some faces have a small skeleton of their own, with its own physics. The game hangs it from one bone of the body. An import brings it like this:</p>
+<ul>
+  <li>Its bones are <b>merged into the body armature</b>, hanging from the body bone the game hangs them from (for example <code>j_kao</code>, the head, for hair). You get <b>one armature</b>, however many gear, hair and face skeletons come in.</li>
+  <li>Its physics chains and collision shapes come in too, and simulate with the body's in Blender.</li>
+  <li>Its bones are tagged as that part's, so they are never written into the body's <code>.sklb</code>, <code>.phyb</code> or animations.</li>
+  <li>It still exports as its <b>own</b> <code>.sklb</code> and <code>.phyb</code>, just as the game has it. In the sidebar's <b>Files</b> tab, under <b>Export</b>, each part has a row with a skeleton and a physics button. The export windows also have a <span class="ui">Skeleton</span> choice: the body, or one of the parts.</li>
+</ul>
+<figure class="diagram">
+  <svg viewBox="0 0 560 170" role="img" aria-label="One body armature holding the body's bones and a hair skeleton's bones, exported to two files">
+    <rect class="shape" x="20" y="20" width="250" height="130" rx="8"/>
+    <text x="145" y="44" text-anchor="middle">One armature</text>
+    <text x="145" y="76" text-anchor="middle" class="small">j_kao (body bone)</text>
+    <text x="145" y="110" text-anchor="middle" class="small">j_ex_h0006_ke_f (hair part)</text>
+    <rect class="shape" x="340" y="20" width="200" height="55" rx="8"/>
+    <text x="440" y="52" text-anchor="middle" class="small">skl_c0201b0001.sklb</text>
+    <rect class="shape" x="340" y="95" width="200" height="55" rx="8"/>
+    <text x="440" y="127" text-anchor="middle" class="small">skl_c0201h0006.sklb + .phyb</text>
+    <line class="chain" x1="270" y1="72" x2="340" y2="48"/>
+    <line class="chain" x1="270" y1="106" x2="340" y2="122"/>
+  </svg>
+  <figcaption>One armature in Blender; each part still exports as its own files.</figcaption>
+</figure>
+
+<h2>Penumbra mods</h2>
+<p>Open <span class="ui">Penumbra Mods</span> under the Game Library. It lists your mods, each with a checkbox for whether it is active in the library.</p>
+<ul>
+  <li>The mod folder comes from Penumbra's settings. If Penumbra's settings name a folder from another Windows account, the same folder under yours is used. To set it yourself, use <span class="ui">Edit &gt; Preferences &gt; Add-ons &gt; Blender-XIV &gt; Penumbra mod folder</span>.</li>
+  <li>The dropdown picks a <b>Penumbra collection</b>. Mods start on or off as that collection has them, and their options are the ones you chose there. That covers every kind of option group: single choice, multiple choice, and combining groups, where each mix of options has its own files.</li>
+  <li>The checkboxes change only the library. <span class="ui">Collection</span> goes back to the collection's choices; <span class="ui">All</span> and <span class="ui">None</span> turn every listed mod on or off.</li>
+  <li><span class="ui">Character mods only</span> hides mods without character models, skeletons, physics or animations.</li>
+  <li>When two active mods change the same file, the one with the higher priority in the collection wins, as in Penumbra.</li>
+</ul>
+<div class="game"><p>The library only <b>reads</b> Penumbra's settings, collections and mod folders. It never writes to them. Your choices are kept in Blender's own config folder (<code>blender_xiv/library.json</code>).</p></div>
+
+</main></body></html>

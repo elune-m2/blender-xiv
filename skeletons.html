@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skeletons (.sklb) - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Skeletons (.sklb)</h1>
+<p class="lede">Import a game skeleton as an armature, edit its bones, add new ones, and export it back. Everything you didn't touch stays exactly as it was.</p>
+
+<h2>Import</h2>
+<p><span class="ui">File &gt; Import &gt; FFXIV Skeleton (.sklb, .hkx)</span>, or the sidebar's <span class="ui">Skeleton</span> button. You can pick one or more files, and each becomes an armature named after its file.</p>
+<ul>
+  <li>Bone names are the game's, so meshes exported from the game with the same names skin to it.</li>
+  <li>Each bone keeps its exact game rest transform.</li>
+  <li>The armature stores the whole original file, so a saved <code>.blend</code> still exports without it.</li>
+  <li><b>IK rig</b> (on by default) adds animation controls. See <a href="ik-rig.html">IK rig</a>.</li>
+  <li><b>Set up physics</b> (on by default) loads the <code>phy_</code> file beside it, if there is one. See <a href="physics-setup.html">Physics bones</a>.</li>
+</ul>
+<figure class="shot" data-hint="A body skeleton (e.g. skl_c0101b0001) imported: the armature in the viewport and its bones in the Outliner.">
+  <img src="images/skeleton-imported.png" alt="An imported skeleton">
+  <figcaption>A body skeleton imported as an armature.</figcaption>
+</figure>
+
+<h2>Edit</h2>
+<p>Edit the bones in <b>Edit Mode</b>: move, rotate, add, delete, rename, reparent.</p>
+<div class="warn"><span class="callout-title">Add bones, don't remove them</span>The game finds bones by their index. Deleting a game bone moves every bone after it to another index, and the game's animations would move the wrong bones. Both exports warn about this.</div>
+
+<h2>Export</h2>
+<p><span class="ui">File &gt; Export &gt; FFXIV Skeleton (.sklb, .hkx)</span> writes the active armature, as <code>.sklb</code> (the game's file, with its header) or <code>.hkx</code> (the Havok data alone).</p>
+<ul>
+  <li>The bones are written over the file the armature was imported from.</li>
+  <li><b>Template</b> writes them over another file instead, which also lets you export an armature that wasn't imported.</li>
+  <li><b>Physics</b> (on by default) also writes the <code>.phyb</code> beside it when bones are registered or there are collision shapes.</li>
+</ul>
+
+<h2>Adding bones</h2>
+<p>New bones go after the game's, so the game's bones keep their indices and the game's other animations still work on your skeleton. Export takes care of the rest:</p>
+<ul>
+  <li><b>Animation layers.</b> The <code>.sklb</code> header lists, per animation layer (head, arms, back, legs…), the bones the game moves by animations. A bone no layer lists stays still in game. Export puts each added bone in the layer of its nearest listed ancestor: wings under <code>j_sebo_c</code> go in the back's. Every other bone keeps its layers.</li>
+  <li><b>Mappers.</b> Body skeletons hold copies of other races' skeletons and mappers between them (VFXEditor calls them Mappings), so races can share animations. A bone must also be mapped to move. Export adds each added bone to every mapper, mapped one to one as the game maps its own. A skeleton whose author already mapped their own bones keeps their choices.</li>
+  <li><b>Duplicated bones.</b> Blender copies a bone's custom properties, so a copy claims to be the game bone it came from. The add-on treats copies as new bones: they don't take the game bone's animation, and they export after the game's bones. Imports and exports say when they find copies.</li>
+  <li><b>Game order.</b> The game's bones always export at the game's own places, read from your install. Bones the file had after them (a mod skeleton's own) keep their order. Bones you added go last. A custom skeleton saved with game bones out of place is put right on export.</li>
+</ul>
+<figure class="shot" data-hint="Edit Mode with new bones added under j_sebo_c (wings, or a tail extension) highlighted.">
+  <img src="images/skeleton-added-bones.png" alt="Added bones">
+  <figcaption>Bones added in Edit Mode.</figcaption>
+</figure>
+
+<h2>What an export keeps</h2>
+<ul>
+  <li>Bones you didn't touch write back their exact original numbers. An unchanged armature exports a file byte-identical to the one imported (checked on 559 game skeletons and animation files).</li>
+  <li>The <code>.sklb</code> header (skeleton id, the skeletons it attaches to) and everything else in the Havok data stay as they were.</li>
+  <li>Other races' skeletons and mappers follow added, removed or reordered bones by name. Pairs for a deleted bone are dropped.</li>
+  <li>New bones get scale 1. Moved bones keep their original scale.</li>
+</ul>
+
+</main></body></html>

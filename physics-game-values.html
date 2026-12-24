@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game values reference - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Game values reference</h1>
+<p class="lede">What the game's own physics files use, read from the game install (every race's body, face, hair and top physics files). Use these to keep a mod close to the game's feel, or to see how far past it you are going.</p>
+
+<p>How to read the tables:</p>
+<ul>
+  <li><b>10%</b> and <b>90%</b> are the 10th and 90th percentiles: 10% of the game's values are below or above them.</li>
+  <li><b>Typical</b> is the median.</li>
+  <li>Chain values (damping, max speed, friction, repulsion) are per chain. Node values are per node, including each chain's end node.</li>
+</ul>
+
+<h2>The same everywhere</h2>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th>In every file checked</th></tr>
+<tr><td>Simulator gravity</td><td>9.8 m/s², straight down</td></tr>
+<tr><td>Simulator wind</td><td>0 (the world's wind is applied through each node's <b>Wind</b>)</td></tr>
+<tr><td>Constraint passes</td><td>2</td></tr>
+<tr><td>Collision passes</td><td>1</td></tr>
+<tr><td>Collision damping</td><td>0</td></tr>
+<tr><td>Group</td><td>never 0</td></tr>
+<tr><td>Ellipsoid and plane shapes</td><td>never used (only capsules and spheres)</td></tr>
+</table></div>
+
+<h2>Overview</h2>
+<div class="table-wrap"><table>
+<tr><th>Files</th><th class="num">Body gear (tops)</th><th class="num">Hair</th><th class="num">Body (base)</th><th class="num">Faces</th></tr>
+<tr><td>Files</td><td class="num">265</td><td class="num">676</td><td class="num">7</td><td class="num">5</td></tr>
+<tr><td>Simulators</td><td class="num">343</td><td class="num">2,234</td><td class="num">42</td><td class="num">17</td></tr>
+<tr><td>Chains</td><td class="num">703</td><td class="num">2,725</td><td class="num">88</td><td class="num">33</td></tr>
+<tr><td>Nodes</td><td class="num">1,805</td><td class="num">5,728</td><td class="num">276</td><td class="num">98</td></tr>
+<tr><td>Chains as capsules</td><td class="num">15%</td><td class="num">3%</td><td class="num">48%</td><td class="num">0%</td></tr>
+<tr><td>Most used groups</td><td class="num">16, 11, 10</td><td class="num">3, 4, 5, 6</td><td class="num">2, 8, 4, 5</td><td class="num">17, 18, 19, 20</td></tr>
+</table></div>
+
+<h2>By kind of file</h2>
+<h3>Body gear (tops)</h3>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th class="num">Lowest</th><th class="num">10%</th><th class="num">Typical (median)</th><th class="num">90%</th><th class="num">Highest</th></tr>
+<tr><td>Damping</td><td class="num">0</td><td class="num">0.01</td><td class="num">0.1</td><td class="num">0.2</td><td class="num">0.4</td></tr>
+<tr><td>Max speed (m/s)</td><td class="num">1</td><td class="num">4</td><td class="num">4</td><td class="num">20</td><td class="num">1000</td></tr>
+<tr><td>Friction</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0.1</td><td class="num">0.5</td></tr>
+<tr><td>Repulsion</td><td class="num">0.1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Radius (m)</td><td class="num">0</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.03</td><td class="num">0.08</td></tr>
+<tr><td>Pull to animation</td><td class="num">0</td><td class="num">0</td><td class="num">0.005</td><td class="num">0.045</td><td class="num">0.8</td></tr>
+<tr><td>Wind</td><td class="num">0</td><td class="num">0.002</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.03</td></tr>
+<tr><td>Gravity</td><td class="num">0</td><td class="num">0.5</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+<tr><td>Swing limit (°)</td><td class="num">3</td><td class="num">28</td><td class="num">70</td><td class="num">180</td><td class="num">180</td></tr>
+<tr><td>Nodes per chain</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">3</td><td class="num">8</td></tr>
+<tr><td>Shapes referenced per simulator</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">3</td><td class="num">9</td></tr>
+<tr><td>Shapes per file</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num">10</td></tr>
+</table></div>
+<h3>Hair</h3>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th class="num">Lowest</th><th class="num">10%</th><th class="num">Typical (median)</th><th class="num">90%</th><th class="num">Highest</th></tr>
+<tr><td>Damping</td><td class="num">0</td><td class="num">0</td><td class="num">0.01</td><td class="num">0.1</td><td class="num">0.8</td></tr>
+<tr><td>Max speed (m/s)</td><td class="num">2</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>Friction</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td>Repulsion</td><td class="num">0.5</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Radius (m)</td><td class="num">0</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.05</td></tr>
+<tr><td>Pull to animation</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0.03</td><td class="num">1</td></tr>
+<tr><td>Wind</td><td class="num">0</td><td class="num">0.002</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">1</td></tr>
+<tr><td>Gravity</td><td class="num">0</td><td class="num">0.05</td><td class="num">1</td><td class="num">1</td><td class="num">1.25</td></tr>
+<tr><td>Swing limit (°)</td><td class="num">2</td><td class="num">15</td><td class="num">89</td><td class="num">180</td><td class="num">180</td></tr>
+<tr><td>Nodes per chain</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><td>Shapes referenced per simulator</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td class="num">9</td></tr>
+<tr><td>Shapes per file</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num">14</td></tr>
+</table></div>
+<h3>Body (base)</h3>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th class="num">Lowest</th><th class="num">10%</th><th class="num">Typical (median)</th><th class="num">90%</th><th class="num">Highest</th></tr>
+<tr><td>Damping</td><td class="num">0.015</td><td class="num">0.015</td><td class="num">0.1</td><td class="num">0.15</td><td class="num">0.2</td></tr>
+<tr><td>Max speed (m/s)</td><td class="num">1</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>Friction</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>Repulsion</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Radius (m)</td><td class="num">0</td><td class="num">0</td><td class="num">0.035</td><td class="num">0.05</td><td class="num">0.05</td></tr>
+<tr><td>Pull to animation</td><td class="num">0</td><td class="num">0</td><td class="num">0.005</td><td class="num">0.075</td><td class="num">1</td></tr>
+<tr><td>Wind</td><td class="num">0</td><td class="num">0</td><td class="num">0.001</td><td class="num">0.02</td><td class="num">0.05</td></tr>
+<tr><td>Gravity</td><td class="num">0</td><td class="num">0</td><td class="num">0.75</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Swing limit (°)</td><td class="num">5</td><td class="num">35</td><td class="num">55</td><td class="num">180</td><td class="num">180</td></tr>
+<tr><td>Nodes per chain</td><td class="num">2</td><td class="num">2</td><td class="num">4</td><td class="num">4</td><td class="num">5</td></tr>
+<tr><td>Shapes referenced per simulator</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>Shapes per file</td><td class="num">10</td><td class="num">10</td><td class="num">10</td><td class="num">10</td><td class="num">10</td></tr>
+</table></div>
+<h3>Faces</h3>
+<div class="table-wrap"><table>
+<tr><th>Value</th><th class="num">Lowest</th><th class="num">10%</th><th class="num">Typical (median)</th><th class="num">90%</th><th class="num">Highest</th></tr>
+<tr><td>Damping</td><td class="num">0.01</td><td class="num">0.15</td><td class="num">0.15</td><td class="num">0.15</td><td class="num">0.15</td></tr>
+<tr><td>Max speed (m/s)</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>Friction</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>Repulsion</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Radius (m)</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.02</td><td class="num">0.02</td></tr>
+<tr><td>Pull to animation</td><td class="num">0</td><td class="num">0</td><td class="num">0.07</td><td class="num">0.2</td><td class="num">0.2</td></tr>
+<tr><td>Wind</td><td class="num">0</td><td class="num">0</td><td class="num">0.002</td><td class="num">0.01</td><td class="num">0.01</td></tr>
+<tr><td>Gravity</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>Swing limit (°)</td><td class="num">15</td><td class="num">15</td><td class="num">25</td><td class="num">180</td><td class="num">180</td></tr>
+<tr><td>Nodes per chain</td><td class="num">2</td><td class="num">3</td><td class="num">3</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>Shapes referenced per simulator</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>Shapes per file</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+</table></div>
+
+<h2>What stands out</h2>
+<ul>
+  <li><b>Hair is loose.</b> Its typical damping is 0.01 and its typical pull is 0. Hair hangs and swings freely, and gets its shape from short chains (most hair chains are a single bone plus its end) and swing limits.</li>
+  <li><b>Gear is held a little.</b> Typical damping is 0.1 and pull 0.005. The floppiest 10% of gear nodes have no swing limit (180°).</li>
+  <li><b>Body chains (chest, tail, ears) are mostly held</b>, by pull, attracts and the chest's inside spheres. Half of them collide as capsules.</li>
+  <li><b>Wind is small.</b> A typical node has 0.01. Tops never go past 0.03, and only a few hairstyles use 1.</li>
+  <li><b>Few shapes.</b> Most hair and gear simulators reference no shapes at all, and none reference more than 9.</li>
+</ul>
+
+<h2>Groups</h2>
+<div class="table-wrap"><table>
+<tr><th>Kind</th><th>Group</th></tr>
+<tr><td>Hair</td><td>3, 4, 5, 6 (a few 24, 25)</td></tr>
+<tr><td>Tops (body gear)</td><td>16 (a few 10, 11)</td></tr>
+<tr><td>Headgear</td><td>9</td></tr>
+<tr><td>Body: skirts / chest and others</td><td>2, 4 to 8</td></tr>
+<tr><td>Ears</td><td>8</td></tr>
+<tr><td>Tails</td><td>14</td></tr>
+<tr><td>Faces</td><td>17 to 20</td></tr>
+</table></div>
+<p>Blender-XIV's default for chains you add is 16, the tops' group. Change it in the armature's Physics panel for hair or headgear.</p>
+
+<div class="note"><span class="callout-title">Refreshing these numbers</span>The tables were made with <code>phyb_survey.py</code> (next to the add-on), which reads every <code>phy_*.phyb</code> for each race from the game install through <code>blender_xiv.sqpack</code> and <code>blender_xiv.phyb</code>. Run it again after a game patch to update them.</div>
+
+</main></body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models (.mdl) - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Models (.mdl)</h1>
+<p class="lede">Import and export the game's models, from a file or straight from your install by game path, bound to an FFXIV armature.</p>
+
+<h2>Import</h2>
+<p>Three ways to import a model:</p>
+<ul>
+  <li><span class="ui">File &gt; Import &gt; FFXIV Model (.mdl)</span>.</li>
+  <li>The sidebar's <span class="ui">Model</span> button.</li>
+  <li><span class="ui">Model From the Game</span>: type a game path and it's read from your install.</li>
+</ul>
+<figure class="shot" data-hint="A top imported with Model From the Game, bound to the armature, in Material Preview.">
+  <img src="images/model-imported.png" alt="An imported model">
+  <figcaption>A top imported from the game, bound to its race's skeleton.</figcaption>
+</figure>
+<p>What comes in:</p>
+<ul>
+  <li>Each mesh of the model (its first LOD) becomes an object, in a collection named after the model.</li>
+  <li>Positions and the file's normals. Normals become custom normals, and edges where they part are marked sharp.</li>
+  <li>Every UV set (<code>UVMap</code>, <code>UVMap.001</code>), vertex colors (<code>Color</code>), hair flow (<code>ffxiv_flow</code>) and the tangents (kept in <code>ffxiv_binormal</code>).</li>
+  <li>Bone weights as vertex groups, bound to the selected FFXIV armature. With none selected, they're bound to the model's race skeleton, read from the game.</li>
+  <li>One material per model material, named by its <code>.mtrl</code> path. The name is what export writes. Its nodes and textures come from the game (see Materials and textures below).</li>
+  <li>Submeshes as the face attribute <code>ffxiv_submesh</code>, with their attributes (<code>atr_*</code>) kept per submesh.</li>
+  <li>Shapes (<code>shp_*</code>) as shape keys.</li>
+  <li>Vertices the file splits only for UV or normal seams are joined, so the mesh is whole to edit.</li>
+</ul>
+
+<h2>Materials and textures</h2>
+<p>With <span class="ui">Materials &amp; Textures</span> on (in the import window, and in the library's <span class="ui">Import Brings</span>), each of the model's materials is read with its textures and set up in Blender:</p>
+<ul>
+  <li><b>Where they come from</b>: the game, or with the library's source set to <b>Penumbra</b> or <b>Both</b>, your active mods first (a mod's own materials and textures, even at paths the game doesn't have). For gear, the item's color variant picks the material folder (<code>v0001</code>, <code>v0002</code>...), read from the set's <code>.imc</code>, as the game does.</li>
+  <li><b>Textures</b> become images packed into the .blend, so the file keeps them. All the game's formats load, BC7 and BC5 included.</li>
+  <li><b>Color</b>: the diffuse texture where the material has one (skin, faces, eyes, older gear). Newer gear has no color texture: its colors are in the material's color table, picked per pixel by the index texture. The import bakes those colors into an image (<code>... colors</code>). Older materials pick table rows through the normal map's alpha, and that is baked the same way.</li>
+  <li><b>Normals</b>: the normal map's red and green go into a Normal Map node.</li>
+  <li><b>See-through parts</b>: hair takes its opacity from the normal map's alpha, gear from its blue. Shadow and decal layers (occlusion, tattoo) are drawn fully see-through.</li>
+  <li><b>Hair color</b> comes from the character in the game, so here it is an RGB node in the hair's material that you can set.</li>
+  <li>The mask and other textures are added as image nodes, not connected, because what they hold depends on the shader.</li>
+</ul>
+<div class="warn"><p>This is a close preview, not the game's shaders: dyes aren't applied, and specular and gloss from the mask and color table aren't used.</p></div>
+
+<h2>Export</h2>
+<p><span class="ui">File &gt; Export &gt; FFXIV Model (.mdl)</span>, or the sidebar's <span class="ui">Model</span>, writes the selected meshes, or the active armature's, as one model with one LOD.</p>
+<ul>
+  <li>Each mesh keeps the vertex layout it came with. New meshes get the game's usual one.</li>
+  <li>Weights go to the 4 or 8 strongest bones (as the layout holds), adding up to 1.</li>
+  <li>A mesh's material is its first material's name (or <code>.mtrl</code> path).</li>
+  <li>Shape keys become shapes. <code>ffxiv_submesh</code> and the kept attribute names become submeshes.</li>
+  <li><b>Tangents</b>: <b>Keep Imported</b> (the default) writes the game's own where the mesh has them, and works them out for new geometry. <b>Recalculate</b> works out every one from the first UV map.</li>
+  <li>Bounding boxes and per-bone boxes are worked out. The header, and a face's neck morphs and per-vertex records, are kept from import.</li>
+</ul>
+<div class="warn"><span class="callout-title">Vertex groups that aren't bones</span>Export leaves out vertex groups that aren't bones of the armature, except names the imported model already listed as bones. Models made elsewhere sometimes list leftovers such as <code>neutral_bone</code> or a misspelled name. Those keep their share of the weight but move nothing in game. On physics bones this shows as stiff or spiky cloth. Merge such groups into the real bone, and delete them, before exporting.</div>
+
+<h2>Checked</h2>
+<ul>
+  <li>Game models (a top, a face with 20 shapes, a hair, a weapon) imported and exported untouched give back every triangle: places, UVs, colors, weights, the same tangents, shapes and submesh attributes. Normals come back within 0.12°.</li>
+  <li>Edited and new meshes, and a TexTools-made model, import and export again.</li>
+  <li>Every <code>.mdl</code> in the modpacks checked (986 of 989) is read and rewritten byte for byte. The 3 others are copies of one broken cache file.</li>
+</ul>
+
+</main></body></html>

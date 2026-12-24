@@ -1,0 +1,28 @@
+Screenshot slots in the Blender-XIV docs. Save each as PNG in this folder with exactly this name.
+
+anim-imported.png                  animations.html            An animation imported: the sidebar Animation panel with a .pap and animation picked, the character mid-pose, the timeline below.
+ik-controls.png                    ik-rig.html                Pose Mode with the IK rig: hand and foot rings, elbow and knee pole spheres visible on the character.
+ik-panel.png                       ik-rig.html                The IK Rig panel: four IK/FK sliders, Snap IK to FK, Remove IK Rig.
+hero.png                           index.html                 Hero shot: Blender with a character imported, the XIV sidebar open, an animation playing and physics chains visible.
+install-addon.png                  install.html               Preferences > Add-ons with Blender-XIV enabled and its preferences expanded.
+sidebar-overview.png               install.html               The XIV sidebar with an armature selected: the row of tabs at the top, Home picked, the armature summary below.
+sidebar-io.png                     install.html               The Files tab, with the Model From the Game path box.
+sidebar-animation.png              install.html               The Animation tab with both dropdowns, e.g. idle.pap > cbnm_id0.
+model-imported.png                 models.html                A top imported with Model From the Game, bound to the armature, in Material Preview.
+collision-overlay.png              physics-collision.html     Viewport, character with body collision capsules (orange) loaded from the body .phyb and a hair or skirt chain in blue.
+collision-capsule-empties.png      physics-collision.html     A capsule Empty and its .end Empty selected on the upper arm, showing the orange capsule drawn between them.
+radius-before.png                  physics-collision.html     Hair chain BEFORE Physics Radius from Mesh: thin blue line through the hair.
+radius-after.png                   physics-collision.html     Same hair chain AFTER Physics Radius from Mesh: blue capsules matching the hair's thickness.
+settings-bone.png                  physics-settings.html      Bone Properties > FFXIV Physics for a middle chain bone (not the first): Radius, Gravity, Pull to animation, Wind, Swing limit.
+settings-chain.png                 physics-settings.html      Bone Properties > FFXIV Physics for a chain's FIRST bone: Damping, Max speed, Collide as, End length, Collides with, End collides.
+settings-armature.png              physics-settings.html      Object Data > FFXIV Physics (or the sidebar Physics panel), top part: Gravity, passes, Group, Show collision.
+settings-collision.png             physics-settings.html      A collision Empty selected: the XIV sidebar Collision Shape panel (or Object > FFXIV Collision): Shape, Capsule end, Chains keep, radius.
+physics-sidebar-panel.png          physics-setup.html         XIV sidebar with the Physics tab picked (armature selected, a .phyb loaded).
+physics-active-bone.png            physics-setup.html         The Active Bone sub-panel with a chain's first bone selected, showing the chain settings.
+sim-panel.png                      physics-simulation.html    The Physics panel's Simulate box: Live Physics, Simulate Frames, Clear, Show simulation, Settle first, Steps per second, Bake to Keyframes.
+sim-live.png                       physics-simulation.html    Live Physics running: Pose Mode, hips rotated, a skirt/scarf trailing (screenshot or GIF saved as PNG).
+physics-hero.png                   physics.html               A character in game (or in Blender with Live Physics on) mid-swing: hair, skirt or scarf clearly bent by motion.
+physics-viewport-overlay.png       physics.html               Viewport with Show collision on: blue chain capsules and orange collision shapes on a character.
+skeleton-imported.png              skeletons.html             A body skeleton (e.g. skl_c0101b0001) imported: the armature in the viewport and its bones in the Outliner.
+skeleton-added-bones.png           skeletons.html             Edit Mode with new bones added under j_sebo_c (wings, or a tail extension) highlighted.
+library-panel.png - The Game Library panel with Gear > Body > a race picked, the list with item icons, and the big preview below.

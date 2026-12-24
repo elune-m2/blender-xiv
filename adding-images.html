@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding screenshots - Blender-XIV docs</title><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("xiv-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script src="site.js" defer></script></head><body><main>
+
+<h1>Adding screenshots</h1>
+<p class="lede">Every gray box on this site is a slot for a screenshot. Save an image with the name it shows into <code>docs/images/</code>, and it appears in place of the box. No editing needed.</p>
+
+<h2>Filling a slot</h2>
+<ol class="steps">
+  <li>Find the box. It shows the file name (for example <code>images/physics-sidebar-panel.png</code>) and what to capture.</li>
+  <li>Take the screenshot. In Windows, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> snips a region. In Blender, <span class="ui">Window &gt; Save Screenshot</span> captures the whole window.</li>
+  <li>Save it as PNG into <code>Tools/BlenderSklb/docs/images/</code> with exactly that name.</li>
+  <li>Reload the page.</li>
+</ol>
+<p>Images scale down to fit the column. Click one to see it full size. Slots marked small (panel close-ups) show at up to 420 pixels wide.</p>
+
+<h2>Adding a new image</h2>
+<p>Anywhere in a page's <code>&lt;main&gt;</code>:</p>
+<pre><code>&lt;figure class="shot" data-hint="What to capture (shown while the file is missing)"&gt;
+  &lt;img src="images/my-picture.png" alt="Short description"&gt;
+  &lt;figcaption&gt;The caption under the image.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+<ul>
+  <li>Add <code>small</code> to the class (<code>class="shot small"</code>) for panel close-ups.</li>
+  <li>Wrap two figures in <code>&lt;div class="two-up"&gt;…&lt;/div&gt;</code> to put them side by side (before and after).</li>
+  <li>GIFs work too: name the file <code>.gif</code> in <code>src</code>.</li>
+</ul>
+
+<h2>Adding a page</h2>
+<ol class="steps">
+  <li>Copy any page, and replace what's inside <code>&lt;main&gt;…&lt;/main&gt;</code>.</li>
+  <li>Add it to the <code>PAGES</code> list at the top of <code>site.js</code>, where it should appear in the menu.</li>
+</ol>
+<p>The menu, the "On this page" list and the Previous / Next links are built from <code>site.js</code> and the page's <code>h2</code> / <code>h3</code> headings.</p>
+
+<h2>Hiding empty slots</h2>
+<p>The <b>Image slots</b> button at the top hides boxes that have no image yet, to read or share the site cleanly before every screenshot is in. Your choice is remembered in this browser.</p>
+
+<h2>All slots</h2>
+<p>Every image slot on the site, and whether it's filled yet:</p>
+<div id="slot-list" class="table-wrap"><table><tr><th>File</th><th>Page</th><th>State</th></tr><tr><td colspan="3">Loading…</td></tr></table></div>
+<script>
+// Lists every image slot by reading each page (works when the site is served; opened as a file,
+// the browser may block it, so see images/SLOTS.txt instead).
+(async () => {
+  const box = document.getElementById("slot-list");
+  while (typeof PAGES === "undefined") await new Promise(r => setTimeout(r, 50));   // (site.js loads after this)
+  const list = PAGES.filter(p => p.file);
+  let rows = "";
+  try {
+    for (const p of list) {
+      const html = await (await fetch(p.file)).text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      for (const fig of doc.querySelectorAll("figure.shot img")) {
+        const src = fig.getAttribute("src");
+        const ok = await new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = src; });
+        rows += '<tr><td><code>' + src + '</code></td><td><a href="' + p.file + '">' + p.title + '</a></td><td>' +
+          (ok ? '<span class="badge green">added</span>' : '<span class="badge">empty</span>') + '</td></tr>';
+      }
+    }
+    box.innerHTML = '<table><tr><th>File</th><th>Page</th><th>State</th></tr>' + rows + '</table>';
+  } catch (e) {
+    box.innerHTML = '<table><tr><td>The browser blocked reading the pages (opened as a file). The full list is in <code>images/SLOTS.txt</code>.</td></tr></table>';
+  }
+})();
+</script>
+
+</main></body></html>
